@@ -19,16 +19,17 @@ export const neighborLoveItems: NeighborLoveItem[] = [
     alt: "Volunteering donation box and sharing with the local community"
   },
   {
-    title: "뮤직아카데미",
-    sub: "Music Academy",
+    title: "영신아카데미",
+    sub: "Academy",
     target: "다양한 아카데미를 희망하는 전 연령대 성도 및 주민",
-    time: "매주 토요일 오후 01:00 ~ 04:00",
-    location: "본당 및 기쁨홀",
+    time: "강좌별 상이(하단 신청 링크 참고)",
+    location: "강좌별 상이(하단 신청 링크 참고)",
     motto: "새 노래로 그를 노래하며 즐거운 소리로 아름답게 연주할지어다 (시편 33:3)",
     desc: "영신교회는 지역 주민과 성도를 위해 다양한 아카데미와 클래스를 열어 교회와 지역사회의 연결을 지향합니다.",
     details: [
-      "뮤직 아카데미: - (실용)드럼, 어쿠스틱기타, 베이스기타, 일렉기타\n- (클래식)바이올린, 플룻, 클라리넷",
-      "평생교육 아카데미: - 발성 및 스피치\n- 영어회화\n- 중국어회화(예정)\n- 쿠키클래스\n- 원데이 클래스(꽃다발, 친환경 생활용품 등)"
+      "뮤직아카데미: - (실용) 드럼, 어쿠스틱기타, 베이스기타, 일렉기타, 건반 등\n- (클래식) 바이올린, 플룻, 클라리넷, 첼로 등",
+      "평생교육아카데미: 발성, 제2외국어(영어, 중국어 등), 쿠킹클래스, 교육강좌 등",
+      "원데이 클래스: 꽃꽂이, 친환경, 부모교육 등"
     ],
     image: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?q=80&w=2680&auto=format&fit=crop",
     alt: "Violin, instruments and sheets of music representing the academy"
@@ -37,14 +38,13 @@ export const neighborLoveItems: NeighborLoveItem[] = [
     title: "행복한대학",
     sub: "Happy College for Seniors",
     target: "65세 이상 누구나",
-    time: "목요일 오전 10시 30분 (학기제 운영)",
-    location: "지하 1층 기쁨홀",
+    time: "매주 목요일 오전 10:30 (3~5월 / 9~11월)",
+    location: "영신교회 기쁨홀 (지하1층)",
     motto: "늙어도 여전히 결실하며 진액이 풍족하고 빛이 청청하니 (시편 92:14)",
     desc: "65세 이상의 어르신들을 위한 행복한 여정을 위한 교육",
     details: [
-      "다채로운 아카데미 학과: 스마트폰 및 키오스크 주문 정복, 한글 서예, 생활 미술/도예, 관절 타이치 체조, 아시안 가곡 및 시 낭송 반.",
-      "무상 건강 스크리닝 및 맛있는 점심 식사: 성가 임상 간호 사역자들과 협력하여 혈압/체성분 검사 등 주간 건강 체크 후 정성이 듬뿍 담긴 제철 영양 점심 뷔페 대접.",
-      "힐링 소풍 및 기념 촬영: 봄과 가을에는 꽃빛 고운 수목원이나 교외 숲길로 수학여행 같은 소풍을 다녀오며, 매 종강 시 독사진 영정 및 액자 촬영 선물 제공."
+      "각종 교육 프로그램: 청춘 합창단, 쿠킹 클래스, 꽃꽂이 등 다양한 교육 프로그램 진행",
+      "봄, 가을 야유회: 봄, 가을 각 1회 서울 근교에서 야유회 진행"
     ],
     image: "/images/mission_03.png",
     alt: "Happy senior Asian community laughing and holding tea mugs under warm light"

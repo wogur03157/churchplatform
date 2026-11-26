@@ -141,8 +141,8 @@ export default function HomeSections({
       alt: "8명의 아시안 남녀 노인들이 테이블에 마주 앉아 다정하게 손을 맞잡고, 따스한 온기의 주황빛 햇살 아래 깊은 미소와 정감 가득한 이야기꽃을 피우며 차를 즐기는 일상 속 행복한 동양 시니어 공동체의 모습"
     },
     {
-      title: "뮤직아카데미",
-      desc: "음악을 통해 재능을 나누며 영혼의 치유와 성장을 이룹니다. 지역주민과 성도를 위해 다양한 아카데미를 열어 교회와 지역 사회를 연결합니다.",
+      title: "영신아카데미",
+      desc: "음악과 평생교육, 원데이 클래스로 재능을 나누며 함께 성장합니다. 지역주민과 성도를 위해 다양한 아카데미를 열어 교회와 지역 사회를 연결합니다.",
       icon: <Music className="w-6 h-6" />,
       image: "/images/mission_02.png",
       alt: "Violin, instruments and sheets of music representing the academy"
@@ -231,7 +231,7 @@ export default function HomeSections({
                   <HomeSermonCard sermon={sundaySermon} badge="이번주 주일 설교" delay={0.1} className="group cursor-pointer" onPlay={onPlayVideo} />
                 )}
                 {fridaySermon && (
-                  <HomeSermonCard sermon={fridaySermon} badge="금요 기도회" delay={0.2} className="hidden md:block group cursor-pointer" onPlay={onPlayVideo} />
+                  <HomeSermonCard sermon={fridaySermon} badge="금요기도집회" delay={0.2} className="hidden md:block group cursor-pointer" onPlay={onPlayVideo} />
                 )}
               </div>
             </div>
@@ -566,7 +566,7 @@ export default function HomeSections({
                       </div>
                       <div className="flex items-start gap-2.5 text-brand-brown/85 text-base md:text-xs lg:text-base font-normal leading-relaxed">
                         <Phone className="w-4 h-4 md:w-4 md:h-4 lg:w-5 lg:h-5 text-brand-sage shrink-0 mt-1" id="directions-phone-icon" />
-                        <span>연락처 : 02-123-4567</span>
+                        <span>연락처 : 02-2602-8002</span>
                       </div>
                     </div>
                   </div>
@@ -588,16 +588,21 @@ export default function HomeSections({
                 {/* Right Column: 예배시간 정보 리스트 */}
                 <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-5 lg:grid-cols-1 gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]">
                   {[
-                    { type: "주일 1부 예배",time: "09:30",place: "교회 2층 본당" },
-                    { type: "주일 2부 예배",time: "11:30",place: "교회 2층 본당" },
-                    { type: "청년부 예배",time: "14:00",place: "교회 2층 본당" },
-                    { type: "금요 기도회",time: "20:30",place: "교회 2층 본당" },
-                    { type: "수요 성경대학",time: "19:30",place: "교회 2층 본당" }
+                    { type: "주일 1부 예배",short: "1부예배",time: "09:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "주일 2부 예배",short: "2부예배",time: "11:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "다음세대 예배",short: "다음세대",time: "11:30",place: "각 교육부실",shortPlace: "각 교육부실" },
+                    { type: "금요 기도집회",short: "금요기도",time: "20:30",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "수요 성경대학",short: "수요 성경대학",time: "19:30",place: "교회 2층 본당",shortPlace: "2층 본당" }
                   ].map((item,idx) => (
                     <motion.div
                       key={idx}
                       whileHover={{ scale: 1.02 }}
-                      className={`bg-white/15 backdrop-blur-sm px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx===4? 'hidden md:flex':'flex'
+                      role="link"
+                      tabIndex={0}
+                      onClick={() => navigate("/church/worship")}
+                      onKeyDown={(event) => { if (event.key === "Enter") navigate("/church/worship"); }}
+                      aria-label={`${item.type} — 예배안내 페이지로 이동`}
+                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx===4? 'hidden md:flex':'flex'
                         } flex-row md:flex-row lg:flex-row md:gap-0 lg:gap-0`}
                       id={`worship-schedule-item-${idx}`}
                     >
@@ -606,12 +611,7 @@ export default function HomeSections({
                         {/* Left: Worship Type */}
                         <div className="worship-schedule-title text-brand-gold/60 text-lg md:text-lg xl:text-xl min-[1400px]:text-xl lg:text-xl uppercase tracking-widest font-semibold leading-none whitespace-nowrap">
                           <span className="hidden lg:inline">{item.type}</span>
-                          <span className="lg:hidden">
-                            {item.type==="주일 1부 예배"? "1부예배":
-                              item.type==="주일 2부 예배"? "2부예배":
-                                item.type===" 예배"? "청년부":
-                                  item.type==="수요 성경대학"? "수요 성경대학":item.type}
-                          </span>
+                          <span className="lg:hidden">{item.short}</span>
                         </div>
                         {/* Right: Place & Time side by side */}
                         <div className="flex flex-row items-center gap-4 whitespace-nowrap">
@@ -620,9 +620,7 @@ export default function HomeSections({
                             <MapPin className="w-3.5 h-3.5 text-brand-gold/40 shrink-0" />
                             <span>
                               <span className="hidden lg:inline">{item.place}</span>
-                              <span className="lg:hidden">
-                                {item.place==="교회 2층 본당"? "2층 본당":item.place}
-                              </span>
+                              <span className="lg:hidden">{item.shortPlace}</span>
                             </span>
                           </div>
                           {/* Time */}
@@ -636,11 +634,7 @@ export default function HomeSections({
                       <div className="flex md:hidden items-center justify-between w-full h-full gap-2">
                         <div className="text-left">
                           <div className="text-brand-gold/60 text-base sm:text-lg uppercase tracking-widest font-semibold leading-none">
-                            {item.type==="주일 1부 예배"? "1부예배":
-                              item.type==="주일 2부 예배"? "2부예배":
-                                item.type==="주일 청년부 예배"? "청년부":
-                                  item.type==="금요 기도회"? "금요기도":
-                                    item.type==="수요 성경대학"? "수요 성경대학":item.type}
+                            {item.short}
                           </div>
                         </div>
                         <div className="text-right flex items-center shrink-0">

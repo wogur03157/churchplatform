@@ -74,6 +74,7 @@ export default function GodsLove() {
                 <nav aria-label="하나님사랑 훈련목록" className="gods-love-navigation flex gap-2 overflow-x-auto pb-1 md:pb-0 font-sans">
                   {godsLovePrograms.map((item, idx) => {
                     const isActive = index === idx;
+                    if (item.hidden && !isActive) return null;
                     return (
                       <button
                         key={item.slug}
@@ -146,7 +147,7 @@ export default function GodsLove() {
                 </div>
 
                 {/* Features list */}
-                <div className="space-y-4 pt-2">
+                {program.features.length > 0 && <div className="space-y-4 pt-2">
                   <h3 className="font-serif text-xl font-bold text-brand-brown border-b border-brand-gold/10 pb-2">
                     {godsLoveHero.featureTitle}
                   </h3>
@@ -161,7 +162,7 @@ export default function GodsLove() {
                       </div>
                     ))}
                   </div>
-                </div>
+                </div>}
               </motion.div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
-import { Calendar, ChevronLeft, Clock, MapPin } from "lucide-react";
+import { BookOpen, Calendar, ChevronLeft, Clock, MapPin, Users } from "lucide-react";
 import { worshipContent } from "@/content/worship";
 import type { WeekdayWorshipRow, WorshipGroup, WorshipServiceRow } from "@/content/types";
 
@@ -9,19 +9,33 @@ const BADGE_TONE = {
   gold: "bg-brand-gold/10 text-brand-gold",
 } as const;
 
+const GROUP_ICON = { calendar: Calendar, clock: Clock, book: BookOpen, users: Users } as const;
+const ICON_TONE = {
+  sage: "bg-brand-sage/10 text-brand-sage",
+  gold: "bg-brand-gold/10 text-brand-gold",
+  brown: "bg-brand-brown/10 text-brand-brown",
+} as const;
+
+function GroupIcon({ group }: { group: WorshipGroup<unknown> }) {
+  const Icon = GROUP_ICON[group.icon];
+  return (
+    <div className={`p-3 rounded-2xl shrink-0 ${ICON_TONE[group.tone]}`}>
+      <Icon className="w-6 h-6" />
+    </div>
+  );
+}
+
 function ServiceCard({ group }: { group: WorshipGroup<WorshipServiceRow> }) {
   return (
     <div className="bg-white p-6 md:p-8 rounded-[2rem] border border-brand-gold/15 shadow-sm text-left hover:shadow-md transition-all">
       <div className="flex items-center justify-between gap-3 mb-4 w-full">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-brand-sage/10 text-brand-sage rounded-2xl">
-            <Calendar className="w-6 h-6" />
-          </div>
-          <h3 className="font-serif text-xl md:text-2xl font-bold text-brand-brown">{group.title}</h3>
+          <GroupIcon group={group} />
+          <h3 className="font-serif text-xl md:text-2xl font-bold text-brand-brown whitespace-nowrap">{group.title}</h3>
         </div>
-        <div className="flex items-center gap-1 text-brand-brown/60">
+        <div className="flex items-center gap-1 text-brand-brown/60 shrink-0">
           <MapPin className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-xs md:text-sm font-sans font-medium">{group.location}</span>
+          <span className="text-xs md:text-sm font-sans font-medium whitespace-nowrap">{group.location}</span>
         </div>
       </div>
 
@@ -31,7 +45,7 @@ function ServiceCard({ group }: { group: WorshipGroup<WorshipServiceRow> }) {
             <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
               <div className="flex items-center gap-3">
                 <span className={`px-2.5 py-1 text-xs font-semibold rounded shrink-0 ${BADGE_TONE[row.badgeTone]}`}>{row.badge}</span>
-                <span className="sunday-worship-title text-lg font-normal text-brand-brown">{row.title}</span>
+                {row.title && <span className="sunday-worship-title text-lg font-normal text-brand-brown">{row.title}</span>}
               </div>
               <span className="sm:hidden text-xs font-bold bg-brand-cream px-2 py-1 rounded text-brand-brown/85 whitespace-nowrap">{row.timeShort}</span>
             </div>
@@ -61,9 +75,7 @@ function WeekdayCard({ group }: { group: WorshipGroup<WeekdayWorshipRow> }) {
     <div className="weekday-worship-card bg-white p-6 md:p-8 rounded-[2rem] border border-brand-gold/15 shadow-sm text-left hover:shadow-md transition-all">
       <div className="flex items-center justify-between gap-2 mb-4 w-full">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="p-3 bg-brand-gold/10 text-brand-gold rounded-2xl shrink-0">
-            <Clock className="w-6 h-6" />
-          </div>
+          <GroupIcon group={group} />
           <h3 className="weekday-worship-heading font-serif text-xl md:text-2xl font-bold text-brand-brown whitespace-nowrap">{group.title}</h3>
         </div>
         <div className="flex items-center gap-1 text-brand-brown/60 shrink-0">
@@ -80,7 +92,7 @@ function WeekdayCard({ group }: { group: WorshipGroup<WeekdayWorshipRow> }) {
                 <span className="min-w-[4.5rem] sm:min-w-[5.25rem] px-2 sm:px-2.5 py-0.5 text-center text-xs sm:text-sm md:text-xs font-semibold rounded bg-brand-brown/5 text-brand-brown/80 shrink-0 whitespace-nowrap">
                   {row.badge}
                 </span>
-                <span className="weekday-worship-title block text-xs sm:text-lg font-normal text-brand-brown leading-relaxed whitespace-nowrap">{row.title}</span>
+                {row.title && <span className="weekday-worship-title block text-xs sm:text-lg font-normal text-brand-brown leading-relaxed whitespace-nowrap">{row.title}</span>}
               </div>
             </div>
             <div className="flex items-center text-brand-brown/85">
@@ -96,7 +108,7 @@ function WeekdayCard({ group }: { group: WorshipGroup<WeekdayWorshipRow> }) {
 }
 
 export default function ChurchWorship() {
-  const { hero, sunday, weekday } = worshipContent;
+  const { hero, sunday, nextGen, weekday } = worshipContent;
 
   return (
     <PublicPageLayout>
@@ -155,8 +167,9 @@ export default function ChurchWorship() {
             </div>
 
             {/* Right Column: Worship Schedules */}
-            <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 items-start">
               <ServiceCard group={sunday} />
+              <ServiceCard group={nextGen} />
               <WeekdayCard group={weekday} />
             </div>
           </div>

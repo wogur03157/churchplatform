@@ -36,17 +36,15 @@ export const godsLovePrograms: ProgramDetail[] = [
     icon: "book",
     tagline: "말씀을 깊이 배우고 삶에 적용하는 시간",
     heroDescription: "말씀을 깊이 배우고 삶에 적용하는 시간. 성경을 체계적으로 읽고 배우며 하나님을 알아가는 기쁨과 신앙의 깊이를 더해갑니다.",
-    intro: "성경공부는 하나님의 말씀을 체계적으로 배우고 삶에 적용하는 모임입니다. 교역자의 인도 아래 함께 성경을 읽고 나누며 신앙의 깊이를 더해갑니다.",
+    intro: "하나님의 말씀을 체계적으로 배우고 삶에 적용하는 모임입니다. 학기제로 운영되며 1학기는 3월, 2학기는 9월에 개강합니다.",
     info: [
-      { label: "시간", value: "화요일 오전 10:00", border: "10" },
-      { label: "장소", value: "교육관", border: "10" },
-      { label: "비고", value: "사전 등록 후 참여", wide: true, border: "10" },
+      { label: "시간", value: "주일 오후 02:30", border: "10" },
+      { label: "장소", value: "각 교육실", border: "10" },
+      { label: "신청", value: "신청기간에 안내에 따라 등록 후 참여", wide: true, border: "10" },
+      { label: "과목", value: "성경, 교리(주기도문, 사도신경, 십계명), 교회사", wide: true, border: "10" },
     ],
     infoPadding: "p-4",
-    features: [
-      { title: "말씀 탐구와 학업", body: "쉽고 정갈한 커리큘럼을 통해 하나님의 말씀을 체계적으로 연구하고 마음판에 세웁니다." },
-      { title: "영성과 지성의 조화", body: "지식 축적이 아닌 신령과 진정의 예배자들을 만드는 전인격적 성경 아카데미입니다." },
-    ],
+    features: [],
   },
   {
     slug: "online-reading",
@@ -65,6 +63,7 @@ export const godsLovePrograms: ProgramDetail[] = [
       { title: "시공간을 초월한 나눔", body: "바쁜 일정과 일상 속에서도 거리에 구애받지 않고 유기적으로 신앙 교제를 넓힙니다." },
       { title: "다채로운 영적 도서 선정", body: "기독교 고전들을 함께 풍성하게 해석하며 삶을 봅니다." },
     ],
+    hidden: true,
   },
   {
     slug: "mothers-fathers-wise",

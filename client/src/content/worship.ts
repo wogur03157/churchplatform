@@ -11,22 +11,35 @@ export const worshipContent: WorshipContent = {
   },
   sunday: {
     title: "주일 예배",
-    icon: "calendar",
+    icon: "book",
+    tone: "sage",
     location: "교회2층 본당",
     rows: [
-      { badge: "1부 예배", badgeTone: "sage", title: "주일 오전 예배", timeShort: "오전 09:30", timeLong: "오전 09:30" },
-      { badge: "2부 예배", badgeTone: "gold", title: "주일 오전 예배", timeShort: "오전 11:30", timeLong: "오전 11:30" },
-      { badge: "청년부", badgeTone: "sage", title: "주일 오후 모임", timeShort: "오후 02:00", timeLong: "오후 02:00" },
+      { badge: "1부 예배", badgeTone: "sage", title: "", timeShort: "오전 09:20", timeLong: "오전 09:20" },
+      { badge: "2부 예배", badgeTone: "gold", title: "", timeShort: "오전 11:20", timeLong: "오전 11:20" },
+      { badge: "청년부 예배", badgeTone: "sage", title: "", timeShort: "오후 02:00", timeLong: "오후 02:00" },
+    ],
+  },
+  nextGen: {
+    title: "다음세대",
+    icon: "book",
+    tone: "gold",
+    location: "각 교육부실",
+    rows: [
+      { badge: "유아부", badgeTone: "sage", title: "3층 유아부실", timeShort: "오전 11:30", timeLong: "오전 11:30" },
+      { badge: "유치부", badgeTone: "gold", title: "1층 푸른풀밭", timeShort: "오전 11:30", timeLong: "오전 11:30" },
+      { badge: "초등부", badgeTone: "sage", title: "1층 쉴만한물가", timeShort: "오전 11:30", timeLong: "오전 11:30" },
+      { badge: "청소년부SFC", badgeTone: "gold", title: "B1층 기쁨홀", timeShort: "오전 11:30", timeLong: "오전 11:30" },
     ],
   },
   weekday: {
     title: "주중 예배",
-    icon: "clock",
+    icon: "book",
+    tone: "brown",
     location: "교회2층 본당",
     rows: [
-      { badge: "새벽기도회", title: "매일 새벽 문을 여는 기도", timeShort: "매일 오전 05:30", timeLong: "매일 오전 05:30" },
-      { badge: "수요예배", title: "성경 말씀 강해", timeShort: "수 오후 07:30", timeLong: "수요일 오후 07:30" },
-      { badge: "금요기도회", title: "찬양이 넘치는 은혜의 밤", timeShort: "금 오후 08:30", timeLong: "금요일 오후 08:30" },
+      { badge: "수요성경대학", title: "", timeShort: "수 오후 07:30", timeLong: "수요일 오후 07:30" },
+      { badge: "금요기도집회", title: "", timeShort: "금 오후 08:30", timeLong: "금요일 오후 08:30" },
     ],
   },
 };

@@ -22,9 +22,8 @@ export const smallChurchContent: SmallChurchContent = {
     { icon: "leaf", text: "삶의 나눔 : 일상의 기쁨과 어려움을 함께 나눕니다." },
   ],
   participation: [
-    { mark: "A", title: "지역별 편성", body: "작은교회는 지역별로 편성되어 있습니다." },
-    { mark: "B", title: "모임 시간", body: "주중 저녁 또는 주말에 모입니다." },
-    { mark: "C", title: "문의처", body: "참여를 원하시면 교회 사무실 또는 담당 목사님께 문의해 주세요." },
-    { mark: "D", title: "새가족 배정", body: "새가족은 새가족반 수료 후 배정됩니다." },
+    { mark: "A", title: "작은교회 편성", body: "새가족 교육 및 담당교역자 심방 후 작은교회에 편성됩니다." },
+    { mark: "B", title: "모임시간", body: "작은교회 상황에 따라 주중 저녁 또는 주말에 모입니다." },
+    { mark: "C", title: "문의", body: "참여를 원하시면 교회사무실로 문의해 주세요." },
   ],
 };

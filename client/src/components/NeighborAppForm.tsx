@@ -11,7 +11,7 @@ export default function NeighborAppForm({ ministryName,hideTypeSelection }: { mi
 
   const handleSubmit=(e: React.FormEvent) => {
     e.preventDefault();
-    if(ministryName!=='뮤직아카데미'&&(!name.trim()||!phone.trim())) {
+    if(ministryName!=='영신아카데미'&&(!name.trim()||!phone.trim())) {
       return;
     }
     setIsSubmitted(true);
@@ -29,10 +29,10 @@ export default function NeighborAppForm({ ministryName,hideTypeSelection }: { mi
         </div>
         <div className="space-y-1">
           <h4 className="font-serif font-bold text-lg text-brand-brown">
-            {ministryName==='뮤직아카데미'? '문의가 정상 접수되었습니다!':'신청이 정상 접수되었습니다!'}
+            {ministryName==='영신아카데미'? '문의가 정상 접수되었습니다!':'신청이 정상 접수되었습니다!'}
           </h4>
           <p className="text-xs text-brand-brown/65 leading-relaxed max-w-sm mx-auto">
-            {ministryName==='뮤직아카데미'
+            {ministryName==='영신아카데미'
               ? `남겨주신 소중한 문의 내용은 ${ministryName} 담당 사역팀에 안전하게 전달되었습니다. 순차적으로 개별 연락드리겠습니다.`
               :`남겨주신 소중한 마음과 정보는 ${ministryName} 담당 사역팀에 안전하게 전달되었습니다. 순차적으로 개별 연락드리겠습니다.`
             }
@@ -55,7 +55,7 @@ export default function NeighborAppForm({ ministryName,hideTypeSelection }: { mi
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {ministryName!=='뮤직아카데미'&&(
+      {ministryName!=='영신아카데미'&&(
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-brand-brown mb-1.5">신청자 성함 *</label>
@@ -121,7 +121,7 @@ export default function NeighborAppForm({ ministryName,hideTypeSelection }: { mi
         type="submit"
         className="w-full py-3 bg-brand-brown text-brand-cream hover:bg-brand-sage font-medium text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-1.5 cursor-pointer mt-2"
       >
-        <span>{ministryName==='뮤직아카데미'? '뮤직 아카데미 문의 전송':`${ministryName} 신청서 전송`}</span>
+        <span>{ministryName==='영신아카데미'? '영신아카데미 문의 전송':`${ministryName} 신청서 전송`}</span>
         <Send className="w-4 h-4" />
       </button>
     </form>

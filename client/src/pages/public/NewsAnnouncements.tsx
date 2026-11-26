@@ -103,7 +103,7 @@ export default function NewsAnnouncements() {
                 return (
                   <div className="bg-white p-12 rounded-3xl border border-brand-gold/15 mt-8 text-center text-brand-brown/50">
                     <FileText className="w-10 h-10 text-brand-gold/30 mx-auto mb-2" />
-                    <p className="text-base font-medium">검색 결과에 맞는 공지사항이나 주보가 없습니다.</p>
+                    <p className="text-base font-medium">검색 결과에 맞는 교회소식이 없습니다.</p>
                     <p className="text-sm text-brand-brown/40 mt-1">다른 검색어를 입력해 보시거나 필터를 변경해 보세요.</p>
                   </div>
                 );
@@ -202,7 +202,7 @@ export default function NewsAnnouncements() {
                         onClick={() => setVisibleNoticeCount((prev) => prev + NOTICE_PAGE_SIZE)}
                         className="flex items-center gap-1.5 px-6 py-2.5 bg-white border border-brand-gold/20 hover:border-brand-sage hover:bg-brand-sage/5 text-brand-brown hover:text-brand-sage text-sm font-medium transition-all cursor-pointer shadow-sm"
                       >
-                        공지사항 및 주보 더보기 <ChevronDown className="w-4 h-4 animate-bounce" />
+                        교회소식 더보기 <ChevronDown className="w-4 h-4 animate-bounce" />
                       </button>
                     </div>
                   )}

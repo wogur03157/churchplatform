@@ -12,15 +12,15 @@ export const directionsContent: DirectionsContent = {
   address: "서울특별시 양천구 목동로 19길 28",
   mapQuery: "서울특별시 양천구 목동로 19길 28",
   contact: {
-    title: "교무행정실 연락처",
-    phone: "02-123-4567",
-    body: "방문 및 차량 등록, 장소 대여 안내 등 상세 내용은 행정실로 연락 주시기 바랍니다.",
+    title: "교회사무실 연락처",
+    phone: "02-2602-8002",
+    body: "방문 및 차량 등록, 장소 대여 안내 등 상세 내용은 교회사무실로 연락 주시기 바랍니다.",
   },
   transit: {
-    title: "대중교통 안내",
+    title: "교통 및 주차 안내",
     items: [
-      { icon: "train", title: "지하철", body: "인근 역 하차 후 도보 이동" },
-      { icon: "bus", title: "버스", body: "목동로 주요 정류장 하차" },
+      { icon: "train", title: "대중교통 안내", body: "지하철 5호선 목동역 7,8번 출구 도보 5분" },
+      { icon: "car", title: "주차 안내", body: "신정4동 신서공영주차장 주차 후 교회사무실에서 주차권 수령" },
     ],
     tip: "💡 상세 주소와 지도는 교회위치 지도 영역에서 확인하실 수 있습니다.",
   },

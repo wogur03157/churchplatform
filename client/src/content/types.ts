@@ -36,7 +36,10 @@ export type WeekdayWorshipRow = {
 
 export type WorshipGroup<R> = {
   title: string;
-  icon: "calendar" | "clock";
+  /** 카드 아이콘 모양 (같은 모양에 색만 다르게 쓰려면 tone을 바꿈) */
+  icon: "calendar" | "clock" | "book" | "users";
+  /** 아이콘 색 */
+  tone: "sage" | "gold" | "brown";
   location: string;
   rows: R[];
 };
@@ -44,6 +47,8 @@ export type WorshipGroup<R> = {
 export type WorshipContent = {
   hero: HeroContent;
   sunday: WorshipGroup<WorshipServiceRow>;
+  /** 다음세대 예배 (행마다 장소가 달라서 title에 장소를 씀) */
+  nextGen: WorshipGroup<WorshipServiceRow>;
   weekday: WorshipGroup<WeekdayWorshipRow>;
 };
 
@@ -95,7 +100,7 @@ export type DirectionsContent = {
   /** 지도 검색용 주소 (구글 지도 임베드) */
   mapQuery: string;
   contact: { title: string; phone: string; body: string };
-  transit: { title: string; items: { icon: "train" | "bus"; title: string; body: string }[]; tip: string };
+  transit: { title: string; items: { icon: "train" | "bus" | "car"; title: string; body: string }[]; tip: string };
   mapTitle: string;
 };
 
@@ -116,7 +121,10 @@ export type ProgramDetail = {
   intro: string;
   info: ProgramInfoItem[];
   infoPadding: "p-4" | "p-5";
+  /** 비어 있으면 "사역 핵심 목표 및 특징" 영역을 숨김 */
   features: ProgramFeature[];
+  /** true면 탭·메뉴에서 숨김 (내용은 보관) */
+  hidden?: boolean;
 };
 
 /** 이웃 사랑 하위 프로그램 */

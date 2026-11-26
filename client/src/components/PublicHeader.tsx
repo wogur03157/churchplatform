@@ -21,8 +21,9 @@ export const SITEMAP: SitemapCategory[] = [
   {
     title: "설교",
     items: [
-      { name: "주일/금요 설교", href: "/sermons/sunday" },
-      { name: "수요/특별 설교", href: "/sermons/midweek" },
+      { name: "주일설교", href: "/sermons/sunday" },
+      { name: "수요/금요설교", href: "/sermons/midweek" },
+      { name: "특별설교", href: "/sermons/special" },
     ],
   },
   {
@@ -52,7 +53,6 @@ export const SITEMAP: SitemapCategory[] = [
         subItems: [
           { name: "제자반/사역반", href: "/ministry/god-love#disciple-training" },
           { name: "성경대학", href: "/ministry/god-love#bible-college" },
-          { name: "온라인 독서모임", href: "/ministry/god-love#online-reading" },
           { name: "마더와이즈/파더와이즈", href: "/ministry/god-love#mothers-fathers-wise" },
         ],
       },
@@ -61,7 +61,7 @@ export const SITEMAP: SitemapCategory[] = [
         href: "/ministry/neighbor-love",
         subItems: [
           { name: "사랑나눔박스", href: "/ministry/neighbor-love#sarang-nanum-box" },
-          { name: "뮤직아카데미", href: "/ministry/neighbor-love#music-academy" },
+          { name: "영신아카데미", href: "/ministry/neighbor-love#music-academy" },
           { name: "행복한대학", href: "/ministry/neighbor-love#happy-university" },
           { name: "결혼예비학교", href: "/ministry/neighbor-love#wedding-school" },
         ],
@@ -71,8 +71,8 @@ export const SITEMAP: SitemapCategory[] = [
   {
     title: "교회소식",
     items: [
-      { name: "공지사항", href: "/news/announcements" },
-      { name: "사역게시판", href: "/news/ministry-board" },
+      { name: "교회소식", href: "/news/announcements" },
+      { name: "사역갤러리", href: "/news/ministry-board" },
     ],
   },
 ];

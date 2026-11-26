@@ -8,19 +8,21 @@ import { api } from "@/lib/api";
 import type { Video } from "@shared/entities";
 import { compareSermonVideos } from "@shared/sermon-order";
 
-export type SermonTab = "주일_금요" | "수요_특별";
+export type SermonTab = "sunday" | "midweek" | "special";
 
 const TYPE_LABEL: Record<string, string> = {
   sunday: "주일 대예배",
-  friday: "금요 기도회",
-  wednesday: "수요예배",
+  friday: "금요기도집회",
+  wednesday: "수요성경대학",
   special: "특별 설교",
 };
 
-const TAB_CATEGORIES: Record<SermonTab, string[]> = {
-  주일_금요: ["sunday", "friday"],
-  수요_특별: ["wednesday", "special"],
-};
+/** 설교 탭: 이름과 포함하는 영상 카테고리. 탭 순서가 곧 화면 순서입니다. */
+const SERMON_TABS: { tab: SermonTab; label: string; categories: string[]; goldAccent: string }[] = [
+  { tab: "sunday", label: "주일설교", categories: ["sunday"], goldAccent: "주일" },
+  { tab: "midweek", label: "수요/금요설교", categories: ["wednesday", "friday"], goldAccent: "수요" },
+  { tab: "special", label: "특별설교", categories: ["special"], goldAccent: "특별" },
+];
 
 function getYoutubeEmbed(url: string): string {
   try {
@@ -116,11 +118,14 @@ function VideoModal({ video, onClose }: { video: { title: string; embedUrl: stri
 
 const PAGE_SIZE = 6;
 
-export default function SermonsPage({ initialTab = "주일_금요" }: { initialTab?: SermonTab }) {
+export default function SermonsPage({ initialTab = "sunday" }: { initialTab?: SermonTab }) {
   const [sermonTab, setSermonTab] = useState<SermonTab>(initialTab);
-  const [sundayLimit, setSundayLimit] = useState(PAGE_SIZE);
-  const [wednesdayLimit, setWednesdayLimit] = useState(PAGE_SIZE);
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [activeVideo, setActiveVideo] = useState<{ title: string; embedUrl: string } | null>(null);
+  const selectTab = (tab: SermonTab) => {
+    setSermonTab(tab);
+    setLimit(PAGE_SIZE);
+  };
 
   // DB: 공개된 영상 전체 (카테고리별 탭으로 나눠서 표시)
   const { data: videos = [] } = useQuery({
@@ -130,16 +135,13 @@ export default function SermonsPage({ initialTab = "주일_금요" }: { initialT
 
   const sorted = useMemo(() => [...videos].sort(compareSermonVideos), [videos]);
 
-  const sundayFriday = useMemo(
-    () => sorted.filter((v) => TAB_CATEGORIES["주일_금요"].includes(v.category ?? "")).map(toSermon),
-    [sorted],
-  );
-  const wednesdaySpecial = useMemo(
-    () => sorted.filter((v) => TAB_CATEGORIES["수요_특별"].includes(v.category ?? "")).map(toSermon),
-    [sorted],
+  const activeTab = SERMON_TABS.find((t) => t.tab === sermonTab) ?? SERMON_TABS[0];
+  const sermons = useMemo(
+    () => sorted.filter((v) => activeTab.categories.includes(v.category ?? "")).map(toSermon),
+    [sorted, activeTab],
   );
 
-  const tabLabel = sermonTab === "주일_금요" ? "주일/금요 설교" : "수요/특별 설교";
+  const tabLabel = activeTab.label;
 
   return (
     <PublicPageLayout>
@@ -160,10 +162,10 @@ export default function SermonsPage({ initialTab = "주일_금요" }: { initialT
                 </span>
                 <h1 className="text-3xl-compact md:text-5xl font-serif text-white font-bold leading-tight mb-2">
                   <span className="subpage-title-mobile">설교</span>
-                  <span className="subpage-title-desktop">{sermonTab === "주일_금요" ? "주일/금요 설교" : "수요/특별 설교"}</span>
+                  <span className="subpage-title-desktop">{tabLabel}</span>
                 </h1>
                 <p className="hidden md:block text-white/85 text-base md:text-lg font-light max-w-[var(--reading-max)] leading-relaxed w-full">
-                  선포되는 보배로운 하나님의 말씀을 통해 세상을 이길 지혜와 하늘의 신령한 평정을 누리시길 기도합니다.
+                  선포되는 하나님 말씀을 통해 영혼에 양식을 심고 삶으로 열매맺습니다.
                 </p>
               </div>
               <button
@@ -197,16 +199,11 @@ export default function SermonsPage({ initialTab = "주일_금요" }: { initialT
           {/* Segmented Control */}
           <div className="flex md:justify-center mb-8 md:mb-12">
             <div className="flex md:inline-flex p-1.5 bg-brand-cream/80 border border-brand-gold/15 rounded-2xl shadow-sm w-full md:w-auto overflow-x-auto pb-1.5 md:pb-0 gap-1 md:gap-0">
-              {(
-                [
-                  { tab: "주일_금요", label: "주일/금요 설교" },
-                  { tab: "수요_특별", label: "수요/특별 설교" },
-                ] as { tab: SermonTab; label: string }[]
-              ).map(({ tab, label }) => (
+              {SERMON_TABS.map(({ tab, label }) => (
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => setSermonTab(tab)}
+                  onClick={() => selectTab(tab)}
                   className={`flex-1 md:flex-initial text-center whitespace-nowrap px-4 md:px-8 py-3 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                     sermonTab === tab
                       ? "bg-brand-sage text-white shadow-md shadow-brand-sage/20 border border-brand-sage"
@@ -220,58 +217,28 @@ export default function SermonsPage({ initialTab = "주일_금요" }: { initialT
           </div>
 
           {/* Tab content cards */}
-          {sermonTab === "주일_금요" ? (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {sundayFriday.slice(0, sundayLimit).map((sermon, idx) => (
-                  <SermonCard
-                    key={`sf-${idx}`}
-                    sermon={sermon}
-                    index={idx}
-                    goldAccent={sermon.type.includes("주일")}
-                    onPlay={setActiveVideo}
-                  />
-                ))}
-              </div>
-              {sundayLimit < sundayFriday.length && (
-                <div className="flex justify-center mt-12 mb-6">
-                  <button
-                    type="button"
-                    onClick={() => setSundayLimit((prev) => prev + PAGE_SIZE)}
-                    className="px-8 py-3.5 rounded-xl bg-brand-sage text-white font-semibold text-xs md:text-sm hover:bg-brand-brown transition-all shadow-md flex items-center gap-2 cursor-pointer"
-                  >
-                    <span>설교 더보기</span>
-                    <ChevronDown className="w-4 h-4 shrink-0 animate-bounce" />
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {wednesdaySpecial.slice(0, wednesdayLimit).map((sermon, idx) => (
-                  <SermonCard
-                    key={`ws-${idx}`}
-                    sermon={sermon}
-                    index={idx}
-                    goldAccent={sermon.type.includes("특별")}
-                    onPlay={setActiveVideo}
-                  />
-                ))}
-              </div>
-              {wednesdayLimit < wednesdaySpecial.length && (
-                <div className="flex justify-center mt-12 mb-6">
-                  <button
-                    type="button"
-                    onClick={() => setWednesdayLimit((prev) => prev + PAGE_SIZE)}
-                    className="px-8 py-3.5 rounded-xl bg-brand-sage text-white font-semibold text-xs md:text-sm hover:bg-brand-brown transition-all shadow-md flex items-center gap-2 cursor-pointer"
-                  >
-                    <span>설교 더보기</span>
-                    <ChevronDown className="w-4 h-4 shrink-0 animate-bounce" />
-                  </button>
-                </div>
-              )}
-            </>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {sermons.slice(0, limit).map((sermon, idx) => (
+              <SermonCard
+                key={`${sermonTab}-${idx}`}
+                sermon={sermon}
+                index={idx}
+                goldAccent={sermon.type.includes(activeTab.goldAccent)}
+                onPlay={setActiveVideo}
+              />
+            ))}
+          </div>
+          {limit < sermons.length && (
+            <div className="flex justify-center mt-12 mb-6">
+              <button
+                type="button"
+                onClick={() => setLimit((prev) => prev + PAGE_SIZE)}
+                className="px-8 py-3.5 rounded-xl bg-brand-sage text-white font-semibold text-xs md:text-sm hover:bg-brand-brown transition-all shadow-md flex items-center gap-2 cursor-pointer"
+              >
+                <span>설교 더보기</span>
+                <ChevronDown className="w-4 h-4 shrink-0 animate-bounce" />
+              </button>
+            </div>
           )}
         </div>
       </div>

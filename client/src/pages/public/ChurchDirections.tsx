@@ -1,10 +1,10 @@
 import { useState } from "react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
-import { Bus, Check, Church, ChevronLeft, Copy, MapPin, Train } from "lucide-react";
+import { Bus, Car, Check, Church, ChevronLeft, Copy, MapPin, Train } from "lucide-react";
 import { directionsContent } from "@/content/directions";
 
-const TRANSIT_ICON = { train: Train, bus: Bus } as const;
+const TRANSIT_ICON = { train: Train, bus: Bus, car: Car } as const;
 const TRANSIT_TONE = ["bg-brand-sage/10 text-brand-sage", "bg-brand-gold/10 text-brand-gold"];
 
 export default function ChurchDirections() {

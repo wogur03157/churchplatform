@@ -181,12 +181,14 @@ export default function Departments() {
                     key={eIdx}
                     className="p-5 rounded-2xl border border-brand-gold/10 hover:border-brand-sage/30 hover:bg-brand-cream/10 transition-all flex gap-4"
                   >
-                    <div className="w-12 h-12 shrink-0 rounded-full bg-brand-sage/10 text-brand-sage flex items-center justify-center font-serif font-extrabold text-base">
+                    <div className={`w-12 h-12 shrink-0 rounded-full bg-brand-sage/10 text-brand-sage flex items-center justify-center text-center font-serif font-extrabold leading-none whitespace-nowrap ${event.month.length > 3 ? "text-xs tracking-tighter" : "text-base"}`}>
                       {event.month}
                     </div>
-                    <div className="space-y-1.5">
+                    <div className={`space-y-1.5 ${event.desc ? "" : "self-center"}`}>
                       <h4 className="text-base md:text-lg font-medium text-brand-brown leading-tight">{event.title}</h4>
-                      <p className="text-xs md:text-base text-brand-brown/70 font-normal leading-relaxed">{event.desc}</p>
+                      {event.desc && (
+                        <p className="text-xs md:text-base text-brand-brown/70 font-normal leading-relaxed whitespace-pre-line">{event.desc}</p>
+                      )}
                     </div>
                   </div>
                 ))}
