@@ -139,6 +139,8 @@ export type NeighborLoveItem = {
   details: string[];
   image: string;
   alt: string;
+  /** 활동 사진 슬라이드 (없으면 숨김) */
+  photos?: string[];
 };
 
 /** 다음세대 부서 */
@@ -169,6 +171,8 @@ export type Department = {
   /** 사역소개 카드 본문이 인용문일 때 */
   introIsQuote?: boolean;
   calendar: DepartmentItem[];
+  /** 활동 사진 슬라이드 (없으면 숨김) */
+  photos?: string[];
   /** 처음 방문 안내 카드 표시 여부 */
   showWelcome: boolean;
 };

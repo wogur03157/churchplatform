@@ -30,6 +30,7 @@ export const departments: Department[] = [
       { month: "11월", title: "추수감사 · 졸업여행", desc: "한 해 동안 베풀어 주신 하나님의 은혜에 감사하는 예배와 활동\n졸업을 앞둔 4세 아이들과 담임교사가 함께 소중한 추억을 만드는 시간" },
       { month: "12월", title: "성탄 페스티벌 · 수료식", desc: "예수님의 탄생을 기뻐하며 성탄의 참된 의미를 배우고, 한 해 동안의 신앙 성장과 배움을 돌아보며 수료와 새로운 출발을 축하하는 시간" },
     ],
+    photos: ["/images/departments/toddler/01.jpg", "/images/departments/toddler/02.jpg", "/images/departments/toddler/03.jpg", "/images/departments/toddler/04.jpg", "/images/departments/toddler/05.jpg", "/images/departments/toddler/06.jpg", "/images/departments/toddler/07.jpg", "/images/departments/toddler/08.jpg", "/images/departments/toddler/09.jpg", "/images/departments/toddler/10.jpg"],
     showWelcome: true,
   },
   {
@@ -55,6 +56,7 @@ export const departments: Department[] = [
       { month: "9월", title: "민속놀이", desc: "" },
       { month: "10월", title: "새생명축제", desc: "전도와 행사로 진행됩니다. (블랙라이트 축제)" },
     ],
+    photos: ["/images/departments/kindergarten/01.jpg", "/images/departments/kindergarten/02.jpg", "/images/departments/kindergarten/03.jpg", "/images/departments/kindergarten/04.jpg", "/images/departments/kindergarten/05.jpg"],
     showWelcome: true,
   },
   {
@@ -80,6 +82,7 @@ export const departments: Department[] = [
       { month: "분기", title: "성경 퀴즈대회", desc: "상/하반기 성경 퀴즈대회를 통해 배운 말씀을 복습합니다." },
       { month: "11월", title: "달란트 잔치", desc: "1년간 모은 달란트로 다양한 상품을 구매하며 행복하고 즐거운 시간을 보냅니다." },
     ],
+    photos: ["/images/departments/elementary/01.jpg", "/images/departments/elementary/02.jpg", "/images/departments/elementary/03.jpg", "/images/departments/elementary/04.jpg"],
     showWelcome: true,
   },
   {
@@ -100,6 +103,7 @@ export const departments: Department[] = [
     photoTall: true,
     intro: "\"그러나 내게는 우리 주 예수 그리스도의 십자가 외에 결코 자랑할 것이 없으니 그리스도로 말미암아 세상이 나를 대하여 십자가에 못 박히고 내가 또한 세상을 대하여 그러하니라 (갈라디아서6:14)",
     calendar: [{"month": "1월", "title": "말씀 중심 수련회", "desc": "말씀을 깊이 묵상하며 영적 성장을 이루는 시간"}, {"month": "3월", "title": "제자훈련", "desc": "세상 속에서 그리스도의 제자로 살아가는 삶을 훈련하고 실천하는 배움의 장"}, {"month": "7월", "title": "여름 수련회 & 신앙특강", "desc": "자연 속 풍성한 교제와 특강을 통해 신앙의 본질과 정체성을 확립하는 캠프"}, {"month": "11월", "title": "수험생 축복 기도회", "desc": "수험생들을 위한 따뜻한 위로와 격려, 공동체의 연합을 이루는 기도와 교제의 집회"}],
+    photos: ["/images/departments/youth/01.jpg", "/images/departments/youth/02.jpg", "/images/departments/youth/03.jpg", "/images/departments/youth/04.jpg"],
     showWelcome: false,
     introIsQuote: true,
   },
@@ -126,6 +130,7 @@ export const departments: Department[] = [
       { month: "8월", title: "냉수사역 - 국내선교", desc: "받은 은혜를 삶으로 나누며 복음을 전하는 국내선교(여름수련회)" },
       { month: "10월", title: "종교개혁기념주일 & 청년주일", desc: "말씀으로 세워진 청년의 열정을 교회에 보여주는 청년의 날" },
     ],
+    photos: ["/images/departments/young-adult/01.jpg", "/images/departments/young-adult/02.jpg", "/images/departments/young-adult/03.jpg", "/images/departments/young-adult/04.jpg", "/images/departments/young-adult/05.jpg"],
     showWelcome: false,
   },
 ];

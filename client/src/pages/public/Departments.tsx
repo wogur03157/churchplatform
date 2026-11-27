@@ -3,6 +3,7 @@ import PublicPageLayout from "@/components/PublicPageLayout";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { DEPARTMENT_SLUGS } from "@/content/subpages";
 import { departmentLabels, departments } from "@/content/departments";
+import PhotoSlider from "@/components/PhotoSlider";
 
 export default function Departments() {
   const [index, setIndex] = useHashSlug(DEPARTMENT_SLUGS);
@@ -175,7 +176,10 @@ export default function Departments() {
                 <Heart className="w-5 h-5 text-brand-gold" />
                 <span>{L.calendarHeading}</span>
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* 사진이 있으면 사진 | 활동 반반, 없으면 활동만 두 줄 */}
+              <div className={dept.photos?.length ? "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start" : ""}>
+              {dept.photos?.length ? <PhotoSlider photos={dept.photos} alt={`${dept.name} 활동`} className="lg:sticky lg:top-24" /> : null}
+              <div className={`grid grid-cols-1 gap-5 ${dept.photos?.length ? "" : "md:grid-cols-2"}`}>
                 {dept.calendar.map((event, eIdx) => (
                   <div
                     key={eIdx}
@@ -192,6 +196,7 @@ export default function Departments() {
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
 

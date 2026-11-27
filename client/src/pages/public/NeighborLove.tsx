@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronLeft, Clock, Heart, Send, Sparkles, Users } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
+import PhotoSlider from "@/components/PhotoSlider";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { NEIGHBOR_LOVE_SLUGS } from "@/content/subpages";
 import { neighborLoveItems as neighborItems, neighborLoveLabels as L } from "@/content/neighbor-love";
@@ -181,6 +182,10 @@ export default function NeighborLove() {
                       );
                     })}
                   </div>
+
+                  {neighborItems[neighborSubpageId].photos?.length ? (
+                    <PhotoSlider photos={neighborItems[neighborSubpageId].photos!} alt={`${neighborItems[neighborSubpageId].title} 활동`} className="mt-6" />
+                  ) : null}
                 </div>
                 {/* Interactive Application Form for Service/Volunteering */}
                 {neighborSubpageId===1&&(

@@ -47,7 +47,8 @@ export const neighborLoveItems: NeighborLoveItem[] = [
       "봄, 가을 야유회: 봄, 가을 각 1회 서울 근교에서 야유회 진행"
     ],
     image: "/images/mission_03.png",
-    alt: "Happy senior Asian community laughing and holding tea mugs under warm light"
+    alt: "Happy senior Asian community laughing and holding tea mugs under warm light",
+    photos: ["/images/neighbor/happy-university/01.jpg", "/images/neighbor/happy-university/02.jpg", "/images/neighbor/happy-university/03.jpg"],
   },
   {
     title: "결혼예비학교",
