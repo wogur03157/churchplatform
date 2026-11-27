@@ -120,3 +120,6 @@ package-lock.json
 .claude/
 docs/
 backups/
+
+# 부서·행복한대학 사진 복사본 (scripts/seed-category-photos.mjs가 client/public에서 다시 만듦)
+uploads/images/seed/
