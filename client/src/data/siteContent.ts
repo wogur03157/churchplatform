@@ -275,13 +275,18 @@ export const sitemapData=[
   }
 ];
 
-export const DEFAULT_NOTICE_POSTS=[
+/** 교회소식(주보·포스터). images에 여러 장을 넣으면 팝업과 새 창에서 세로로 이어 보입니다. 없으면 img 한 장. */
+export const DEFAULT_NOTICE_POSTS: { id: number; title: string; category: string; date: string; img: string; images?: string[]; desc: string; downloads: number }[]=[
   {
     id: 1,
     title: "영신교회 2026년 6월 3주차 주간 공동체 주보",
     category: "주보",
     date: "2026-06-21",
     img: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=800&auto=format&fit=crop",
+    images: [
+      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=1200&auto=format&fit=crop",
+    ],
     desc: "예수님의 보혈과 성도의 따뜻한 교제가 가득한 영신교회 주간 소식지입니다.",
     downloads: 34
   },
@@ -385,6 +390,9 @@ export const DEFAULT_NOTICE_POSTS=[
     downloads: 58
   }
 ];
+
+/** 교회소식 한 건의 이미지 목록 */
+export const noticeImages=(post: { img: string; images?: string[] }) => (post.images?.length ? post.images : [post.img]);
 
 export const DEFAULT_MINISTRY_POSTS=[
   { id: 1,title: "사랑의 나눔 쌀 배달 의정 봉사",category: "사랑나눔",date: "2026-06-18",img: "https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=600&auto=format&fit=crop",desc: "이웃 어르신 댁을 직접 찾아가 쌀을 전하며 영의 온기를 나누었습니다." },

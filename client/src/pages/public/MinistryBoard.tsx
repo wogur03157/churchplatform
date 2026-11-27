@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, ChevronDown, ChevronLeft, Heart } from "lucide-react";
+import { Calendar, ChevronDown, ChevronLeft } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import { DEFAULT_MINISTRY_POSTS } from "@/data/siteContent";
 import { ministryContent } from "@/content/news";
@@ -8,7 +8,6 @@ import { ministryContent } from "@/content/news";
 const MINISTRY_POSTS = DEFAULT_MINISTRY_POSTS;
 
 export default function MinistryBoard() {
-  const [ministryLikeCount, setMinistryLikeCount] = useState<Record<number, number>>({});
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
   // 화면 너비에 따라 한 번에 보이는 개수 (디자인과 동일: 모바일 5, 태블릿 6, 데스크탑 12)
   const [windowWidth, setWindowWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
@@ -65,7 +64,6 @@ export default function MinistryBoard() {
     };
     const extraImgs = categoryImages[selectedPost.category] ?? categoryImages["사랑나눔"];
     const postImages = Array.from(new Set([selectedPost.img, ...extraImgs])).slice(0, 3);
-    const likes = ministryLikeCount[selectedPost.id] ?? 0;
     const closeDetail = () => {
       setSelectedPostId(null);
       window.scrollTo(0, 0);
@@ -109,15 +107,7 @@ export default function MinistryBoard() {
               <p className="font-serif italic text-base sm:text-lg text-brand-brown/80 leading-relaxed mb-2 break-keep">"서로 사랑하며 격려하고, 선한 일에 더욱 열심을 내는 복된 성도의 삶이 되기를 축복합니다."</p>
               <span className="text-xs text-brand-gold font-mono tracking-wider">영신교회 교우 일동</span>
             </div>
-            <div className="pt-8 border-t border-brand-gold/15 flex flex-col sm:flex-row items-center justify-between gap-4 mt-12 font-sans">
-              <button
-                type="button"
-                onClick={() => setMinistryLikeCount((prev) => ({ ...prev, [selectedPost.id]: (prev[selectedPost.id] ?? 0) + 1 }))}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-red-50/50 border border-brand-gold/15 hover:border-red-200 rounded-2xl text-sm font-semibold text-brand-brown transition-all cursor-pointer shadow-sm"
-              >
-                <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-                <span>은혜감사 격려하기 (+{likes + 1})</span>
-              </button>
+            <div className="pt-8 border-t border-brand-gold/15 flex justify-center mt-12 font-sans">
               <button type="button" onClick={closeDetail} className="w-full sm:w-auto px-6 py-3 bg-brand-brown hover:bg-brand-sage text-white text-sm font-semibold rounded-2xl text-center transition-all cursor-pointer shadow-md">
                 사역갤러리 목록으로
               </button>
@@ -210,11 +200,8 @@ export default function MinistryBoard() {
                           </p>
                         </div>
 
-                        <div className="pt-3 mt-2 border-t border-brand-gold/10 flex items-center justify-between text-xs text-brand-brown/40 font-mono">
+                        <div className="pt-3 mt-2 border-t border-brand-gold/10 flex items-center text-xs text-brand-brown/40 font-mono">
                           <span>영신교회 동정</span>
-                          <span className="group-hover:text-brand-sage transition-colors flex items-center gap-0.5 font-sans font-medium text-brand-brown/50">
-                            귀하게 동참 <Heart className="w-3 h-3 inline text-red-500 fill-red-500" /> +{ministryLikeCount[post.id]||0}
-                          </span>
                         </div>
                       </div>
                     </motion.div>

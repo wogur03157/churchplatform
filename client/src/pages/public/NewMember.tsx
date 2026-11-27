@@ -105,7 +105,7 @@ export default function NewMember() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="max-w-2xl text-left text-white"
+              className="max-w-[var(--reading-max)] text-left text-white"
             >
               <span className="inline-flex items-center gap-2 text-brand-gold text-xs md:text-sm font-semibold tracking-[0.22em] mb-5">
                 <span className="w-8 h-px bg-brand-gold" />
@@ -115,7 +115,7 @@ export default function NewMember() {
                 <span className="subpage-title-mobile">{hero.titleMobile}</span>
                 <span className="subpage-title-desktop">{hero.titleDesktop}</span>
               </h1>
-              <p className="text-base md:text-xl text-white/85 font-light leading-relaxed max-w-xl">
+              <p className="text-base md:text-xl text-white/85 font-light leading-relaxed">
                 {hero.description}
               </p>
               <div className="flex flex-wrap gap-3 mt-8">
@@ -137,6 +137,51 @@ export default function NewMember() {
             </motion.div>
           </div>
         </header>
+
+        <section ref={formRef} id="registration-form" className="py-20 md:py-28 px-6 bg-white scroll-mt-16">
+          <div className="max-w-xl mx-auto">
+            <motion.div {...fadeIn} className="text-center mb-10">
+              <span className="text-brand-sage text-sm font-bold tracking-[0.18em]">{form.eyebrow}</span>
+              <h2 className="font-serif text-3xl font-normal text-brand-brown mt-3 mb-3">{form.title}</h2>
+              <p className="text-brand-brown/55 text-sm leading-relaxed">{form.description}</p>
+            </motion.div>
+
+            <form onSubmit={handleSubmit} className="space-y-5 p-8 rounded-[2rem] bg-brand-cream/40 border border-brand-gold/20">
+              {(fields ?? []).map((field: any) => (
+                <div key={field.id}>
+                  <Label htmlFor={`field-${field.id}`} className="text-brand-brown/80 font-medium text-sm">
+                    {field.label}
+                    {field.required && <span className="text-red-400 ml-1">*</span>}
+                  </Label>
+                  {field.fieldType === "text" && (
+                    <Input id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
+                  )}
+                  {field.fieldType === "number" && (
+                    <Input id={`field-${field.id}`} type="tel" placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
+                  )}
+                  {field.fieldType === "dropdown" && (
+                    <Select value={fieldValues[field.label] ?? ""} onValueChange={(v) => setValue(field.label, v)}>
+                      <SelectTrigger id={`field-${field.id}`} className="mt-1.5">
+                        <SelectValue placeholder={field.placeholder} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(field.options ?? []).map((opt: string) => (
+                          <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {field.fieldType === "textarea" && (
+                    <Textarea id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" rows={3} />
+                  )}
+                </div>
+              ))}
+              <Button type="submit" className="w-full mt-2 bg-brand-brown hover:bg-brand-sage text-brand-cream rounded-full py-3 text-base font-semibold transition-colors" disabled={submitMutation.isPending}>
+                {submitMutation.isPending ? form.pendingLabel : form.submitLabel}
+              </Button>
+            </form>
+          </div>
+        </section>
 
         <section id="first-visit-guide" className="py-20 md:py-28 px-6 bg-[#F4F0E7] scroll-mt-24" aria-labelledby="first-visit-title">
           <div className="max-w-[var(--content-max)] mx-auto">
@@ -305,50 +350,6 @@ export default function NewMember() {
           </div>
         </section>
 
-        <section ref={formRef} id="registration-form" className="py-20 md:py-28 px-6 bg-white scroll-mt-16">
-          <div className="max-w-xl mx-auto">
-            <motion.div {...fadeIn} className="text-center mb-10">
-              <span className="text-brand-sage text-sm font-bold tracking-[0.18em]">{form.eyebrow}</span>
-              <h2 className="font-serif text-3xl font-normal text-brand-brown mt-3 mb-3">{form.title}</h2>
-              <p className="text-brand-brown/55 text-sm leading-relaxed">{form.description}</p>
-            </motion.div>
-
-            <form onSubmit={handleSubmit} className="space-y-5 p-8 rounded-[2rem] bg-brand-cream/40 border border-brand-gold/20">
-              {(fields ?? []).map((field: any) => (
-                <div key={field.id}>
-                  <Label htmlFor={`field-${field.id}`} className="text-brand-brown/80 font-medium text-sm">
-                    {field.label}
-                    {field.required && <span className="text-red-400 ml-1">*</span>}
-                  </Label>
-                  {field.fieldType === "text" && (
-                    <Input id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
-                  )}
-                  {field.fieldType === "number" && (
-                    <Input id={`field-${field.id}`} type="tel" placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
-                  )}
-                  {field.fieldType === "dropdown" && (
-                    <Select value={fieldValues[field.label] ?? ""} onValueChange={(v) => setValue(field.label, v)}>
-                      <SelectTrigger id={`field-${field.id}`} className="mt-1.5">
-                        <SelectValue placeholder={field.placeholder} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(field.options ?? []).map((opt: string) => (
-                          <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {field.fieldType === "textarea" && (
-                    <Textarea id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" rows={3} />
-                  )}
-                </div>
-              ))}
-              <Button type="submit" className="w-full mt-2 bg-brand-brown hover:bg-brand-sage text-brand-cream rounded-full py-3 text-base font-semibold transition-colors" disabled={submitMutation.isPending}>
-                {submitMutation.isPending ? form.pendingLabel : form.submitLabel}
-              </Button>
-            </form>
-          </div>
-        </section>
       </div>
     </PublicPageLayout>
   );

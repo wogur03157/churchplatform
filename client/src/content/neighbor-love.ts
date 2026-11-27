@@ -76,8 +76,8 @@ export const neighborLoveLabels = {
   schedule: "모임 안내",
   activities: "주요 활동 및 프로그램 안내",
   academyApply: "아카데미 참여 신청",
-  supportApply: "참여 및 후원 신청",
-  applyIntroAcademy: "{title}에 참가(등록)하여 수강생으로 함께 배우실 분은 아래 정보를 남겨주시면 담당 파트에서 정성을 다해 연락을 드리겠습니다.",
-  applyIntroDefault: "{title}에 참가(등록)하시거나 봉사 및 물품 후원으로 뜻깊게 동참하고 싶으신 분은 아래 정보를 남겨주시면 담당 파트에서 정성을 다해 연락을 드리겠습니다.",
+  applyIntroAcademy: "{title}에 참가(등록)하여 수강생으로 함께 배우실 분은 아래 링크에서 세부 안내를 확인하시고 신청해 주세요.",
+  linkLabel: "세부 안내 및 신청 링크",
+  academyFormUrl: "https://forms.gle/13j7yMGbBd6Kc6g88",
   openLink: "신청 링크 열기",
 };

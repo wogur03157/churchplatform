@@ -39,6 +39,7 @@ import ChurchAbout from "./pages/public/ChurchAbout";
 import ChurchWorship from "./pages/public/ChurchWorship";
 import ChurchDirections from "./pages/public/ChurchDirections";
 import NewsAnnouncements from "./pages/public/NewsAnnouncements";
+import NoticeImageViewer from "./pages/public/NoticeImageViewer";
 import MinistryBoard from "./pages/public/MinistryBoard";
 import JesusPage from "./pages/public/JesusPage";
 import SmallChurch from "./pages/public/SmallChurch";
@@ -161,6 +162,7 @@ function Router() {
         {() => <DynamicContentPage rootSlug="canaan" />}
       </Route>
 
+      <Route path="/news/announcements/:id/images" component={NoticeImageViewer} />
       <Route path="/news/announcements" component={NewsAnnouncements} />
       <Route path="/news/ministry-board" component={MinistryBoard} />
       <Route path="/jesus" component={JesusPage} />

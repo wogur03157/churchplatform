@@ -7,7 +7,6 @@ import { NEIGHBOR_LOVE_SLUGS } from "@/content/subpages";
 import { neighborLoveItems as neighborItems, neighborLoveLabels as L } from "@/content/neighbor-love";
 
 const fill = (text: string, title: string) => text.replace("{title}", title);
-import NeighborAppForm from "@/components/NeighborAppForm";
 
 export default function NeighborLove() {
   const [neighborSubpageId, setNeighborSubpageId] = useHashSlug(NEIGHBOR_LOVE_SLUGS);
@@ -184,46 +183,39 @@ export default function NeighborLove() {
                   </div>
                 </div>
                 {/* Interactive Application Form for Service/Volunteering */}
-                {neighborSubpageId!==2&&neighborSubpageId!==3&&(
+                {neighborSubpageId===1&&(
                   <div className="p-6 md:p-8 rounded-[2rem] border border-brand-gold/15 shadow-sm text-left relative overflow-hidden bg-[#F1F3EC]">
                     <div className="absolute right-0 top-0 w-32 h-32 bg-brand-sage/5 rounded-full blur-2xl pointer-events-none"></div>
                     <h3 className="font-serif text-2xl font-bold text-brand-brown mb-2 flex items-center gap-2">
                       <Send className="w-5 h-5 text-brand-sage" />
-                      <span>{neighborSubpageId===1 ? L.academyApply : L.supportApply}</span>
+                      <span>{L.academyApply}</span>
                     </h3>
                     <p className="text-sm md:text-lg text-brand-brown/65 font-light leading-relaxed mb-6">
-                      {fill(neighborSubpageId===1 ? L.applyIntroAcademy : L.applyIntroDefault, neighborItems[neighborSubpageId].title)}
+                      {fill(L.applyIntroAcademy, neighborItems[neighborSubpageId].title)}
                     </p>
 
-                    {neighborSubpageId===1&&(
-                      <div className="mb-6 p-4 rounded-2xl border border-brand-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left bg-[#F1F3EC]">
-                        <div className="text-sm md:text-lg text-brand-brown">
-                          <span className="font-bold">세부 안내 및 신청 링크 : </span>
-                          <a
-                            href="https://forms.gle/13j7yMGbBd6Kc6g88"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-brand-sage hover:underline font-semibold break-all inline-flex items-center gap-1"
-                          >
-                            https://forms.gle/13j7yMGbBd6Kc6g88
-                          </a>
-                        </div>
+                    <div className="p-4 rounded-2xl border border-brand-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm text-left bg-[#F1F3EC]">
+                      <div className="text-sm md:text-lg text-brand-brown">
+                        <span className="font-bold">{L.linkLabel} : </span>
                         <a
-                          href="https://forms.gle/13j7yMGbBd6Kc6g88"
+                          href={L.academyFormUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shrink-0 px-4 py-2 bg-brand-sage text-white font-medium text-sm rounded-full hover:bg-brand-brown transition-all text-center flex items-center justify-center gap-1 cursor-pointer"
+                          className="text-brand-sage hover:underline font-semibold break-all inline-flex items-center gap-1"
                         >
-                          <span>{L.openLink}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          {L.academyFormUrl}
                         </a>
                       </div>
-                    )}
-
-                    <NeighborAppForm
-                      ministryName={neighborItems[neighborSubpageId].title}
-                      hideTypeSelection={neighborSubpageId===1}
-                    />
+                      <a
+                        href={L.academyFormUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shrink-0 px-4 py-2 bg-brand-sage text-white font-medium text-sm rounded-full hover:bg-brand-brown transition-all text-center flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <span>{L.openLink}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
                   </div>
                 )}
               </div>

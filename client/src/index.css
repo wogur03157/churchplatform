@@ -567,9 +567,9 @@
   align-items: flex-end;
 }
 
+/* 서브 텍스트가 한 줄로 보이도록 폭 제한을 두지 않습니다. 좁은 화면에서는 단어 단위로 줄바꿈합니다. */
 .subpage-shell .subpage-hero .text-left {
   width: 100%;
-  max-width: 42rem;
 }
 
 :is(.subpage-shell, .subpage-copy-standard) .subpage-hero h1[class] {
@@ -581,6 +581,7 @@
 :is(.subpage-shell, .subpage-copy-standard) .subpage-hero p[class] {
   font-size: var(--font-size-fluid-body-lg);
   font-weight: 300;
+  word-break: keep-all;
 }
 
 :is(.subpage-shell, .subpage-copy-standard) .subpage-hero span[class*="inline-flex"] {
