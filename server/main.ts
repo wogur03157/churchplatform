@@ -55,6 +55,7 @@ async function bootstrap() {
       "/popups",
       "/floating-messages",
       "/form-fields",
+      "/form-types",
       "/hero-slides",
       "/layout-settings",
       "/public",
@@ -63,7 +64,7 @@ async function bootstrap() {
       "/home-next-gen",
       "/home-worship",
     ];
-    const WRITE_ALLOWED = ["/form-submissions"]; // 공개 신청폼 (메모리 저장)
+    const WRITE_ALLOWED = ["/form-submissions"]; // 공개 신청폼 제출 (문의·기도·팝업 신청서)
 
     app.use((req: any, res: any, next: any) => {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");

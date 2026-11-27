@@ -37,6 +37,7 @@ export class PopupsController {
     @Body() body: {
       title: string;
       linkUrl?: string;
+      formType?: string;
       startDate?: string;
       endDate?: string;
       status?: "active" | "inactive";
@@ -62,6 +63,7 @@ export class PopupsController {
       imageKey: imageKey ?? null,
       imageUrl: imageUrl ?? null,
       linkUrl: body.linkUrl ?? null,
+      formType: body.formType || null,
       startDate: body.startDate ? new Date(body.startDate) : null,
       endDate: body.endDate ? new Date(body.endDate) : null,
       status: body.status ?? "inactive",
@@ -79,6 +81,7 @@ export class PopupsController {
     @Body() body: {
       title?: string;
       linkUrl?: string;
+      formType?: string;
       startDate?: string;
       endDate?: string;
       status?: "active" | "inactive";
@@ -90,6 +93,7 @@ export class PopupsController {
     const data: Record<string, unknown> = {};
     if (body.title !== undefined) data.title = body.title;
     if (body.linkUrl !== undefined) data.linkUrl = body.linkUrl || null;
+    if (body.formType !== undefined) data.formType = body.formType || null;
     if (body.startDate !== undefined) data.startDate = body.startDate ? new Date(body.startDate) : null;
     if (body.endDate !== undefined) data.endDate = body.endDate ? new Date(body.endDate) : null;
     if (body.status !== undefined) data.status = body.status;

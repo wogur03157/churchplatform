@@ -26,6 +26,10 @@ export class Popup {
   @Column({ type: "varchar", length: 1024, nullable: true })
   linkUrl!: string | null;
 
+  /** 연결할 폼(form_types.key). 있으면 팝업에 "신청하기" 버튼이 생기고 공통 폼 모달이 열립니다. 근거: 3차 결정 5-2 */
+  @Column({ type: "varchar", length: 50, nullable: true })
+  formType!: string | null;
+
   @Column({ type: "timestamp", nullable: true })
   startDate!: Date | null;
 

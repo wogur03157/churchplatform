@@ -26,6 +26,7 @@ import { PageGroup } from "./modules/page-groups/entities/page-group.entity";
 import { PageGroupsModule } from "./modules/page-groups/page-groups.module";
 import { VideoCategoriesModule } from "./modules/video-categories/video-categories.module";
 import { FormField } from "./modules/form-fields/entities/form-field.entity";
+import { FormType } from "./modules/form-fields/entities/form-type.entity";
 import { FormFieldsModule } from "./modules/form-fields/form-fields.module";
 import { FormSubmission } from "./modules/form-submissions/entities/form-submission.entity";
 import { FormSubmissionsModule } from "./modules/form-submissions/form-submissions.module";
@@ -79,6 +80,7 @@ const dbModules = isDbEnabled
           Popup,
           PageGroup,
           FormField,
+          FormType,
           FormSubmission,
           SiteConfig,
           Invitation,

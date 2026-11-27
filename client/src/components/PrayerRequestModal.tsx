@@ -1,7 +1,16 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Heart, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import {
+  BrandFormError,
+  BrandFormModal,
+  BrandFormSuccess,
+  brandSubmitClass,
+} from "./forms/BrandFormModal";
 
+/** 기도의 집. 제출 내용은 신청 내역의 "기도 요청"(formType=prayer)으로 저장됩니다. 근거: 2차 결정 Q6 */
 export default function PrayerRequestModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(true);
@@ -10,82 +19,52 @@ export default function PrayerRequestModal({ open, onClose }: { open: boolean; o
   const [prayerTopic, setPrayerTopic] = useState("영적 성장 및 믿음");
   const [prayerContent, setPrayerContent] = useState("");
 
+  const submit = useMutation({
+    mutationFn: () =>
+      api.post("/form-submissions", {
+        formType: "prayer",
+        fieldData: {
+          작성방식: isAnonymous ? "무기명" : "기명",
+          이름: isAnonymous ? "익명" : prayerName,
+          연락처: prayerContact,
+          기도분야: prayerTopic,
+          기도내용: prayerContent,
+        },
+      }),
+    onSuccess: () => {
+      setIsSubmitted(true);
+      setPrayerName("");
+      setPrayerContact("");
+      setPrayerTopic("영적 성장 및 믿음");
+      setPrayerContent("");
+    },
+  });
+
   const handlePrayerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log({
-      isAnonymous,
-      name: isAnonymous ? "익명" : prayerName,
-      contact: prayerContact,
-      topic: prayerTopic,
-      content: prayerContent,
-    });
-    setIsSubmitted(true);
-    setPrayerName("");
-    setPrayerContact("");
-    setPrayerTopic("영적 성장 및 믿음");
-    setPrayerContent("");
+    submit.mutate();
+  };
+
+  const close = () => {
+    onClose();
+    setIsSubmitted(false);
+    submit.reset();
   };
 
   return (
-    <AnimatePresence>
-        {open&&(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => onClose()}
-              className="absolute inset-0 bg-brand-brown/65 backdrop-blur-sm"
-            />
-
-            {/* Modal Card */}
-            <motion.div
-              initial={{ opacity: 0,scale: 0.95,y: 20 }}
-              animate={{ opacity: 1,scale: 1,y: 0 }}
-              exit={{ opacity: 0,scale: 0.95,y: 20 }}
-              className="relative bg-brand-cream w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-brand-gold/20 flex flex-col max-h-[90vh] z-10"
-            >
-              {/* Header */}
-              <div className="p-6 pb-4 border-b border-brand-gold/10 flex items-center justify-between bg-white">
-                <div>
-                  <h3 className="font-serif text-xl md:text-2xl font-bold text-brand-brown">기도의 집</h3>
-                  <p className="text-xs text-brand-brown/50">마음의 기도 제목을 보내주시면 함께 기도하겠습니다.</p>
-                </div>
-                <button
-                  onClick={() => onClose()}
-                  className="w-10 h-10 rounded-full bg-brand-cream flex items-center justify-center text-brand-brown hover:bg-brand-sage hover:text-white transition-all shadow-sm"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Scrollable Content */}
-              <div className="p-6 overflow-y-auto flex-1">
-                {isSubmitted? (
-                  <motion.div
-                    initial={{ opacity: 0,scale: 0.8 }}
-                    animate={{ opacity: 1,scale: 1 }}
-                    className="text-center py-12 px-4 flex flex-col items-center"
-                  >
-                    <div className="w-16 h-16 bg-brand-sage/10 text-brand-sage rounded-full flex items-center justify-center mb-6">
-                      <Heart className="w-8 h-8 fill-brand-sage text-brand-sage" />
-                    </div>
-                    <h4 className="font-serif text-2xl font-bold text-brand-brown mb-3">소중한 기도가 접수되었습니다</h4>
-                    <p className="text-brand-brown/70 text-sm leading-relaxed max-w-xs mx-auto mb-8">
-                      익명 또는 남겨주신 마음 그대로, 영신교회 교역자들이 소중히 마음을 모아 기도하겠습니다.
-                    </p>
-                    <button
-                      onClick={() => {
-                        onClose();
-                        setIsSubmitted(false);
-                      }}
-                      className="bg-brand-brown text-white hover:bg-brand-sage px-8 py-3 rounded-full text-sm font-medium transition-all shadow-lg active:scale-95"
-                    >
-                      닫기
-                    </button>
-                  </motion.div>
-                ):(
+    <BrandFormModal
+      open={open}
+      onClose={close}
+      title="기도의 집"
+      subtitle="마음의 기도 제목을 보내주시면 함께 기도하겠습니다."
+    >
+      {isSubmitted ? (
+        <BrandFormSuccess
+          title="소중한 기도가 접수되었습니다"
+          message="익명 또는 남겨주신 마음 그대로, 영신교회 교역자들이 소중히 마음을 모아 기도하겠습니다."
+          onClose={close}
+        />
+      ) : (
                   <form onSubmit={handlePrayerSubmit} className="space-y-5">
                     {/* Anonymous Toggle */}
                     <div>
@@ -177,20 +156,15 @@ export default function PrayerRequestModal({ open, onClose }: { open: boolean; o
                       />
                     </div>
 
+                    <BrandFormError message={submit.isError ? "보내지 못했습니다. 잠시 후 다시 시도해 주세요." : null} />
+
                     {/* Submit Button */}
-                    <button
-                      type="submit"
-                      className="w-full py-3.5 bg-brand-brown hover:bg-brand-sage text-white rounded-2xl text-sm font-semibold transition-all shadow-lg hover:-translate-y-0.5 active:translate-y-0 mt-2 flex items-center justify-center gap-2 cursor-pointer"
-                    >
+                    <button type="submit" disabled={submit.isPending} className={brandSubmitClass}>
                       <Heart className="w-4 h-4 fill-white text-white" />
-                      기도 요청하기
+                      {submit.isPending ? "보내는 중…" : "기도 요청하기"}
                     </button>
                   </form>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        )}
-    </AnimatePresence>
+      )}
+    </BrandFormModal>
   );
 }

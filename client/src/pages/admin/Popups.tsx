@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useFormTypes } from "@/lib/formTypes";
 import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useCRUD } from "@/hooks/useCRUD";
@@ -13,13 +14,13 @@ import { toast } from "sonner";
 import { Plus, Edit, Trash2, Layers, ImageIcon, ExternalLink } from "lucide-react";
 
 type Popup = {
-  id: number; title: string; imageUrl: string | null; linkUrl: string | null;
+  id: number; title: string; imageUrl: string | null; linkUrl: string | null; formType: string | null;
   startDate: string | null; endDate: string | null; status: "active" | "inactive";
   createdAt: string;
 };
 
 const EMPTY_FORM = {
-  title: "", linkUrl: "", startDate: "", endDate: "", status: "inactive" as "active" | "inactive",
+  title: "", linkUrl: "", formType: "", startDate: "", endDate: "", status: "inactive" as "active" | "inactive",
   fileData: "", mimeType: "", previewUrl: "",
 };
 
@@ -28,6 +29,7 @@ export default function AdminPopups() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Popup | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const { data: formTypes = [] } = useFormTypes();
 
   const closeAll = () => { setIsCreateOpen(false); setEditTarget(null); setForm(EMPTY_FORM); };
 
@@ -62,6 +64,7 @@ export default function AdminPopups() {
   const buildPayload = () => ({
     title: form.title,
     linkUrl: form.linkUrl || undefined,
+    formType: form.formType,
     startDate: form.startDate || undefined,
     endDate: form.endDate || undefined,
     status: form.status,
@@ -73,6 +76,7 @@ export default function AdminPopups() {
     setForm({
       title: p.title,
       linkUrl: p.linkUrl ?? "",
+      formType: p.formType ?? "",
       startDate: p.startDate ? new Date(p.startDate).toISOString().slice(0, 16) : "",
       endDate: p.endDate ? new Date(p.endDate).toISOString().slice(0, 16) : "",
       status: p.status,
@@ -141,6 +145,20 @@ export default function AdminPopups() {
           placeholder="https://example.com"
           type="url"
         />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>연결할 폼 <span className="text-muted-foreground text-xs">(선택 · 팝업에 "신청하기" 버튼이 생깁니다)</span></Label>
+        <select
+          value={form.formType}
+          onChange={(e) => set("formType", e.target.value)}
+          className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">연결 안 함</option>
+          {formTypes.filter((t) => t.kind === "fields").map((t) => (
+            <option key={t.key} value={t.key}>{t.name}{t.status !== "active" ? " (사용 안 함)" : ""}</option>
+          ))}
+        </select>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -220,6 +238,11 @@ export default function AdminPopups() {
                       {p.startDate ? new Date(p.startDate).toLocaleDateString("ko-KR") : "∞"}
                       {" ~ "}
                       {p.endDate ? new Date(p.endDate).toLocaleDateString("ko-KR") : "∞"}
+                    </p>
+                  )}
+                  {p.formType && (
+                    <p className="text-xs text-muted-foreground truncate">
+                      연결 폼: {formTypes.find((t) => t.key === p.formType)?.name ?? p.formType}
                     </p>
                   )}
                   {p.linkUrl && (

@@ -33,6 +33,7 @@ import VideoModal from "@/components/home/VideoModal";
 import HeroLights from "@/components/HeroLights";
 import FloatingHelp from "@/components/FloatingHelp";
 import PrayerRequestModal from "@/components/PrayerRequestModal";
+import FormModal from "@/components/forms/FormModal";
 import HomeSections from "@/components/HomeSections";
 import IconLogo from "@/components/IconLogo";
 import SiteFooter from "@/components/SiteFooter";
@@ -310,6 +311,7 @@ function HeroCarousel({
 
 export default function PublicView() {
   const [popup, setPopup] = useState<any>(null);
+  const [popupFormType, setPopupFormType] = useState<string | null>(null);
   const [floatingMessage, setFloatingMessage] = useState<any>(null);
   const [activeVideo, setActiveVideo] = useState<{
     title: string;
@@ -847,6 +849,18 @@ export default function PublicView() {
                 </button>
               </div>
               <div className="flex items-center gap-4">
+                {popup.formType && (
+                  <button
+                    type="button"
+                    className="text-sm font-bold bg-[var(--color-brand-brown)] text-white hover:bg-[var(--color-brand-sage)] px-4 py-2 rounded-full transition-colors"
+                    onClick={() => {
+                      setPopupFormType(popup.formType);
+                      handleClosePopup();
+                    }}
+                  >
+                    신청하기
+                  </button>
+                )}
                 {popup.linkUrl && (
                   <a
                     href={popup.linkUrl}
@@ -878,6 +892,13 @@ export default function PublicView() {
           onClose={() => setActiveVideo(null)}
         />
       )}
+
+      {/* 팝업 "신청하기" → 공통 폼 모달. 근거: 3차 결정 5-2 */}
+      <FormModal
+        formType={popupFormType}
+        open={popupFormType !== null}
+        onClose={() => setPopupFormType(null)}
+      />
 
       <PrayerRequestModal
         open={isPrayerModalOpen}
