@@ -7,7 +7,7 @@ const JPEG_QUALITY = 0.82;
  * 휴대폰 사진처럼 큰 이미지를 긴 변 1600px JPEG로 줄입니다(저장소 용량·로딩 속도).
  * GIF·작은 이미지는 그대로 둡니다.
  */
-async function shrink(file: File): Promise<{ base64: string; mimeType: string }> {
+export async function shrink(file: File): Promise<{ base64: string; mimeType: string }> {
   const toBase64 = (blob: Blob) =>
     new Promise<string>((resolve, reject) => {
       const reader = new FileReader();

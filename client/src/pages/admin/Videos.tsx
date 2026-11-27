@@ -71,8 +71,8 @@ export default function AdminVideos() {
   });
 
   const { data: videoCategories } = useQuery({
-    queryKey: ["video-categories"],
-    queryFn: () => api.get<VideoCategory[]>("/video-categories"),
+    queryKey: ["video-categories", "video"],
+    queryFn: () => api.get<VideoCategory[]>("/video-categories?mediaType=video"),
   });
 
   const { data: videos, isLoading } = useQuery({

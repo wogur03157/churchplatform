@@ -23,12 +23,16 @@ type VideoCategory = {
   slug: string;
   isBuiltIn: number;
   displayOrder: number;
+  mediaType: "video" | "image" | null;
 };
+
+const MEDIA_TYPE_LABEL = { video: "영상", image: "이미지" } as const;
 
 const initialForm = {
   name: "",
   slug: "",
   displayOrder: 99,
+  mediaType: "video" as "video" | "image",
 };
 
 export default function AdminVideoCategories() {
@@ -93,6 +97,7 @@ export default function AdminVideoCategories() {
       name: category.name,
       slug: category.slug,
       displayOrder: category.displayOrder,
+      mediaType: category.mediaType ?? "video",
     });
     setIsOpen(true);
   };
@@ -118,7 +123,7 @@ export default function AdminVideoCategories() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">미디어 카테고리</h1>
-          <p className="text-muted-foreground mt-1">영상과 이미지가 함께 사용하는 공통 카테고리를 관리합니다.</p>
+          <p className="text-muted-foreground mt-1">영상·이미지 분류를 관리합니다. 영상 화면에는 영상 분류만, 이미지 화면에는 이미지 분류만 보입니다.</p>
         </div>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4 mr-2" />카테고리 추가
@@ -145,6 +150,9 @@ export default function AdminVideoCategories() {
                       <code className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
                         {category.slug}
                       </code>
+                      {category.mediaType && (
+                        <Badge variant="outline" className="text-xs">{MEDIA_TYPE_LABEL[category.mediaType]}</Badge>
+                      )}
                       {isBuiltIn && <Badge variant="secondary" className="text-xs">기본</Badge>}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -202,6 +210,17 @@ export default function AdminVideoCategories() {
                 onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value }))}
                 placeholder="예: easter"
               />
+            </div>
+            <div className="space-y-2">
+              <Label>종류</Label>
+              <select
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                value={form.mediaType}
+                onChange={(e) => setForm((prev) => ({ ...prev, mediaType: e.target.value as "video" | "image" }))}
+              >
+                <option value="video">영상</option>
+                <option value="image">이미지</option>
+              </select>
             </div>
             <div className="space-y-2">
               <Label>표시 순서</Label>

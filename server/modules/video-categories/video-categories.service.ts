@@ -8,19 +8,19 @@ export class VideoCategoriesService {
     private readonly mediaService: MediaService,
   ) {}
 
-  findAll() {
-    return this.mediaService.listMediaCategories();
+  findAll(mediaType?: "video" | "image") {
+    return this.mediaService.listMediaCategories(mediaType);
   }
 
   findOne(id: number) {
     return this.mediaService.findMediaCategory(id);
   }
 
-  create(data: { name: string; slug: string; displayOrder?: number }) {
+  create(data: { name: string; slug: string; displayOrder?: number; mediaType?: "video" | "image" | null }) {
     return this.mediaService.createMediaCategory(data);
   }
 
-  async update(id: number, data: { name?: string; slug?: string; displayOrder?: number }) {
+  async update(id: number, data: { name?: string; slug?: string; displayOrder?: number; mediaType?: "video" | "image" | null }) {
     await this.mediaService.updateMediaCategory(id, data);
   }
 

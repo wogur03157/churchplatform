@@ -141,6 +141,8 @@ export type NeighborLoveItem = {
   alt: string;
   /** 활동 사진 슬라이드 (없으면 숨김) */
   photos?: string[];
+  /** 어드민 이미지 분류(slug). 이 분류에 발행된 사진이 있으면 photos 대신 보입니다. */
+  photoCategory?: string;
 };
 
 /** 다음세대 부서 */
@@ -173,6 +175,8 @@ export type Department = {
   calendar: DepartmentItem[];
   /** 활동 사진 슬라이드 (없으면 숨김) */
   photos?: string[];
+  /** 어드민 이미지 분류(slug). 이 분류에 발행된 사진이 있으면 photos 대신 보입니다. */
+  photoCategory?: string;
   /** 처음 방문 안내 카드 표시 여부 */
   showWelcome: boolean;
 };

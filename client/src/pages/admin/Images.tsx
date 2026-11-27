@@ -22,6 +22,103 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Edit, Home, Plus, Trash2, Upload } from "lucide-react";
 import type { Image, VideoCategory } from "@shared/entities";
+import { shrink } from "@/lib/imageUpload";
+
+/**
+ * 같은 분류로 사진 여러 장을 한 번에 올립니다(부서·행복한대학 사진 슬라이드용).
+ * 근거: 피드백 체크리스트 ⑤ 어드민에서 부서/행복한대학 사진 업로드·삭제
+ */
+function BulkPhotoUpload({ categories, existing }: { categories: VideoCategory[]; existing: Image[] }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
+
+  const upload = async () => {
+    const cat = categories.find((c) => c.slug === category);
+    if (!cat) return toast.error("분류를 선택해 주세요.");
+    if (files.length === 0) return toast.error("사진을 선택해 주세요.");
+    const inCategory = existing.filter((img) => img.category === cat.slug);
+    let order = inCategory.reduce((max, img) => Math.max(max, img.displayOrder ?? 0), 0);
+    let done = 0;
+    try {
+      for (const file of files) {
+        setProgress(`${done + 1} / ${files.length} 올리는 중…`);
+        const { base64, mimeType } = await shrink(file);
+        order += 10;
+        await api.post("/images", {
+          title: `${cat.name} ${inCategory.length + done + 1}`,
+          description: "",
+          fileData: base64,
+          mimeType,
+          fileSize: Math.round((base64.length * 3) / 4),
+          status: "published",
+          displayOrder: order,
+          showOnHome: false,
+          category: cat.slug,
+        });
+        done += 1;
+      }
+      toast.success(`${done}장을 올렸습니다.`);
+      setOpen(false);
+      setFiles([]);
+    } catch (e: any) {
+      toast.error(`${done}장까지 올리고 멈췄습니다: ${e?.message ?? "오류"}`);
+    } finally {
+      setProgress(null);
+      qc.invalidateQueries({ queryKey: ["images"] });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !progress && setOpen(v)}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <Upload className="mr-2 h-4 w-4" />사진 여러 장 올리기
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>사진 여러 장 올리기</DialogTitle>
+          <DialogDescription>
+            고른 분류로 한 번에 올리고 바로 공개합니다. 부서·행복한대학 사진 분류에 사진이 있으면 홈페이지 슬라이드가 이 사진으로 바뀝니다.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <Label>분류</Label>
+            <select
+              className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">선택해 주세요</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.slug}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label>사진 (여러 장 선택 가능 · 고른 순서대로 뒤에 붙습니다)</Label>
+            <Input
+              className="mt-1"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+            />
+            {files.length > 0 && <p className="text-xs text-muted-foreground mt-1">{files.length}장 선택됨</p>}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" disabled={!!progress} onClick={() => setOpen(false)}>취소</Button>
+          <Button disabled={!!progress} onClick={upload}>{progress ?? "올리기"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function AdminImages() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -74,10 +171,15 @@ export default function AdminImages() {
     queryFn: () => api.get<Image[]>("/images"),
   });
 
+  // 이미지용 분류만 (영상용 설교 분류는 제외)
   const { data: categories } = useQuery({
-    queryKey: ["video-categories"],
-    queryFn: () => api.get<VideoCategory[]>("/video-categories"),
+    queryKey: ["video-categories", "image"],
+    queryFn: () => api.get<VideoCategory[]>("/video-categories?mediaType=image"),
   });
+  const [filterCategory, setFilterCategory] = useState("all");
+  const visibleImages = (images ?? []).filter((img) =>
+    filterCategory === "all" ? true : filterCategory === "none" ? !img.category : img.category === filterCategory,
+  );
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -185,6 +287,8 @@ export default function AdminImages() {
           <h1 className="text-3xl font-bold">이미지 관리</h1>
           <p className="text-muted-foreground mt-2">이미지를 업로드하고 공통 카테고리와 함께 관리합니다.</p>
         </div>
+        <div className="flex gap-2">
+        <BulkPhotoUpload categories={categories ?? []} existing={images ?? []} />
         <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <DialogTrigger asChild>
             <Button onClick={resetForm}>
@@ -238,15 +342,30 @@ export default function AdminImages() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
+      </div>
+
+      <div className="flex gap-2 flex-wrap">
+        {[{ slug: "all", name: "전체" }, ...(categories ?? []), { slug: "none", name: "분류 없음" }].map((c) => (
+          <button
+            key={c.slug}
+            onClick={() => setFilterCategory(c.slug)}
+            className={`px-3 py-1 rounded-full text-sm border transition-colors ${
+              filterCategory === c.slug ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"
+            }`}
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
 
       {isLoading ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground">불러오는 중...</p>
         </div>
-      ) : images && images.length > 0 ? (
+      ) : visibleImages.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {images.map((image) => (
+          {visibleImages.map((image) => (
             <Card key={image.id} className="elegant-shadow overflow-hidden">
               <div className="aspect-video relative overflow-hidden bg-muted">
                 <img src={image.url} alt={image.title} className="w-full h-full object-cover" />
@@ -259,7 +378,11 @@ export default function AdminImages() {
                       {image.status === "published" && (
                         <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">공개</span>
                       )}
-                      {image.category && <Badge variant="outline" className="text-xs">{image.category}</Badge>}
+                      {image.category && (
+                        <Badge variant="outline" className="text-xs">
+                          {(categories ?? []).find((c) => c.slug === image.category)?.name ?? image.category}
+                        </Badge>
+                      )}
                     </CardTitle>
                     <CardDescription className="text-xs">순서: {image.displayOrder}</CardDescription>
                   </div>

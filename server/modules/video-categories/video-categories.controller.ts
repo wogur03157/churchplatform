@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, UseGuards } from "@nestjs/common";
+import { Query, Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, UseGuards } from "@nestjs/common";
 import { AdminGuard } from "../auth/guards/admin.guard";
 import { VideoCategoriesService } from "./video-categories.service";
 import { OptionalAuthGuard } from "../auth/guards/optional-auth.guard";
@@ -8,7 +8,9 @@ import { OptionalAuthGuard } from "../auth/guards/optional-auth.guard";
 export class VideoCategoriesController {
   constructor(@Inject(VideoCategoriesService) private readonly service: VideoCategoriesService) {}
 
-  @Get() findAll() { return this.service.findAll(); }
+  @Get() findAll(@Query("mediaType") mediaType?: string) {
+    return this.service.findAll(mediaType === "video" || mediaType === "image" ? mediaType : undefined);
+  }
   @Get(":id") findOne(@Param("id", ParseIntPipe) id: number) { return this.service.findOne(id); }
   @UseGuards(AdminGuard)
   @Post() create(@Body() body: any) { return this.service.create(body); }

@@ -35,6 +35,10 @@ export class MediaCategory {
   @Column({ type: "int", default: 0 })
   sortOrder!: number;
 
+  /** 이 분류를 쓰는 미디어 종류. 영상 화면·이미지 화면에서 각자 해당 분류만 보입니다(NULL = 둘 다). */
+  @Column({ type: "enum", enum: ["video", "image"], nullable: true })
+  mediaType!: "video" | "image" | null;
+
   @Column({ type: "enum", enum: ["active", "hidden"], default: "active" })
   status!: "active" | "hidden";
 

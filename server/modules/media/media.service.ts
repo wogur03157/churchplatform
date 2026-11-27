@@ -12,16 +12,26 @@ import { MediaCategory } from "./entities/media-category.entity";
 const MEDIA_ROOT_SLUG = "media";
 const MEDIA_ROOT_NAME = "미디어";
 
-const DEFAULT_MEDIA_CATEGORIES = [
-  { slug: "sunday", name: "주일설교", sortOrder: 10 },
-  { slug: "wednesday", name: "수요설교", sortOrder: 20 },
-  { slug: "friday", name: "금요설교", sortOrder: 30 },
-  { slug: "special", name: "특별설교", sortOrder: 40 },
+type CategoryMediaType = "video" | "image";
+
+const DEFAULT_MEDIA_CATEGORIES: Array<{ slug: string; name: string; sortOrder: number; mediaType: CategoryMediaType }> = [
+  { slug: "sunday", name: "주일설교", sortOrder: 10, mediaType: "video" },
+  { slug: "wednesday", name: "수요설교", sortOrder: 20, mediaType: "video" },
+  { slug: "friday", name: "금요설교", sortOrder: 30, mediaType: "video" },
+  { slug: "special", name: "특별설교", sortOrder: 40, mediaType: "video" },
+  // 공개 화면 사진 슬라이드. 이 분류에 발행된 이미지가 있으면 정적 사진 대신 보입니다. 근거: 피드백 체크리스트 ⑤
+  { slug: "dept-toddler", name: "유아부 사진", sortOrder: 110, mediaType: "image" },
+  { slug: "dept-kindergarten", name: "유치부 사진", sortOrder: 120, mediaType: "image" },
+  { slug: "dept-elementary", name: "초등부 사진", sortOrder: 130, mediaType: "image" },
+  { slug: "dept-youth", name: "청소년부 사진", sortOrder: 140, mediaType: "image" },
+  { slug: "dept-young-adult", name: "청년부 사진", sortOrder: 150, mediaType: "image" },
+  { slug: "happy-university", name: "행복한대학 사진", sortOrder: 160, mediaType: "image" },
 ];
 type MediaCategoryInput = {
   name: string;
   slug: string;
   displayOrder?: number;
+  mediaType?: CategoryMediaType | null;
 };
 
 type VideoInput = {
@@ -250,11 +260,13 @@ export class MediaService {
     await this.mediaRepo.delete({ id, mediaType: "image" });
   }
 
-  async listMediaCategories() {
+  async listMediaCategories(mediaType?: CategoryMediaType) {
     await this.ensureInitialized();
     const root = await this.ensureMediaRoot();
     const rows = await this.categoryRepo.find({
-      where: { parentId: root.id },
+      where: mediaType
+        ? [{ parentId: root.id, mediaType }, { parentId: root.id, mediaType: IsNull() }]
+        : { parentId: root.id },
       order: { sortOrder: "ASC", id: "ASC" },
     });
     return rows.map((row) => this.toCategoryDto(row));
@@ -289,6 +301,7 @@ export class MediaService {
         depth: 2,
         sortOrder: input.displayOrder ?? 0,
         status: "active",
+        mediaType: this.toMediaType(input.mediaType),
       }),
     );
 
@@ -315,6 +328,7 @@ export class MediaService {
       ...(input.name !== undefined && { name: input.name }),
       ...(input.slug !== undefined && { slug: input.slug }),
       ...(input.displayOrder !== undefined && { sortOrder: input.displayOrder }),
+      ...(input.mediaType !== undefined && { mediaType: this.toMediaType(input.mediaType) }),
     });
 
     await this.categoryRepo.save(row);
@@ -384,6 +398,10 @@ export class MediaService {
           existing.status = "active";
           changed = true;
         }
+        if (existing.mediaType !== seed.mediaType) {
+          existing.mediaType = seed.mediaType;
+          changed = true;
+        }
         if (changed) {
           await this.categoryRepo.save(existing);
         }
@@ -399,6 +417,7 @@ export class MediaService {
           depth: 2,
           sortOrder: seed.sortOrder,
           status: "active",
+          mediaType: seed.mediaType,
         }),
       );
     }
@@ -436,6 +455,10 @@ export class MediaService {
     return category;
   }
 
+  private toMediaType(value: unknown): CategoryMediaType | null {
+    return value === "video" || value === "image" ? value : null;
+  }
+
   private humanizeSlug(slug: string) {
     return slug
       .split(/[-_]/g)
@@ -450,8 +473,9 @@ export class MediaService {
       churchId: row.churchId,
       name: row.name,
       slug: row.slug,
-      isBuiltIn: false,
+      isBuiltIn: DEFAULT_MEDIA_CATEGORIES.some((seed) => seed.slug === row.slug),
       displayOrder: row.sortOrder,
+      mediaType: row.mediaType,
     };
   }
 
