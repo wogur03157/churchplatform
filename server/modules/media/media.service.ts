@@ -6,11 +6,8 @@
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
 import { compareSermonVideos } from "@shared/sermon-order";
-import { ContentCategory } from "../content-pages/entities/content-category.entity";
-import { Image } from "../images/entities/image.entity";
-import { VideoCategory } from "../video-categories/entities/video-category.entity";
-import { Video } from "../videos/entities/video.entity";
 import { Media } from "./entities/media.entity";
+import { MediaCategory } from "./entities/media-category.entity";
 
 const MEDIA_ROOT_SLUG = "media";
 const MEDIA_ROOT_NAME = "미디어";
@@ -69,14 +66,8 @@ export class MediaService {
   constructor(
     @InjectRepository(Media)
     private readonly mediaRepo: Repository<Media>,
-    @InjectRepository(ContentCategory)
-    private readonly categoryRepo: Repository<ContentCategory>,
-    @InjectRepository(Video)
-    private readonly legacyVideoRepo: Repository<Video>,
-    @InjectRepository(Image)
-    private readonly legacyImageRepo: Repository<Image>,
-    @InjectRepository(VideoCategory)
-    private readonly legacyVideoCategoryRepo: Repository<VideoCategory>,
+    @InjectRepository(MediaCategory)
+    private readonly categoryRepo: Repository<MediaCategory>,
   ) {}
 
   async onModuleInit() {
@@ -340,17 +331,15 @@ export class MediaService {
 
   private async ensureInitialized() {
     if (!this.initPromise) {
-      this.initPromise = this.bootstrapLegacyData();
+      this.initPromise = this.bootstrapCategories();
     }
     await this.initPromise;
   }
 
-  private async bootstrapLegacyData() {
+  // 예전 videos/images/video_categories 이관 코드는 이관 완료 후 제거했습니다(admin_phase1_media.sql).
+  private async bootstrapCategories() {
     const root = await this.ensureMediaRoot();
-    await this.migrateLegacyCategories(root.id);
     await this.ensureDefaultMediaCategories(root.id);
-    await this.migrateLegacyVideos(root.id);
-    await this.migrateLegacyImages();
   }
 
   private async ensureMediaRoot() {
@@ -373,33 +362,6 @@ export class MediaService {
     }
 
     return root;
-  }
-
-  private async migrateLegacyCategories(rootId: number) {
-    const legacyRows = await this.legacyVideoCategoryRepo.find({
-      order: { displayOrder: "ASC", id: "ASC" },
-    });
-
-    for (const row of legacyRows) {
-      const existing = await this.categoryRepo.findOne({
-        where: { parentId: rootId, slug: row.slug },
-      });
-      if (existing) {
-        continue;
-      }
-
-      await this.categoryRepo.save(
-        this.categoryRepo.create({
-          churchId: row.churchId,
-          parentId: rootId,
-          name: row.name,
-          slug: row.slug,
-          depth: 2,
-          sortOrder: row.displayOrder,
-          status: "active",
-        }),
-      );
-    }
   }
 
   private async ensureDefaultMediaCategories(rootId: number) {
@@ -439,104 +401,6 @@ export class MediaService {
           status: "active",
         }),
       );
-    }
-  }
-
-  private async migrateLegacyVideos(rootId: number) {
-    const existing = await this.mediaRepo.find({
-      where: { legacySource: "videos" },
-      select: { legacyId: true },
-    });
-    const migratedIds = new Set(existing.map((row) => row.legacyId).filter((id): id is number => typeof id === "number"));
-
-    const legacyRows = await this.legacyVideoRepo.find();
-    const toInsert: Media[] = [];
-
-    for (const row of legacyRows) {
-      if (migratedIds.has(row.id)) {
-        continue;
-      }
-
-      const categoryId = row.category
-        ? (await this.ensureMediaCategoryBySlug(rootId, row.category)).id
-        : null;
-
-      toInsert.push(
-        this.mediaRepo.create({
-          legacySource: "videos",
-          legacyId: row.id,
-          churchId: row.churchId,
-          categoryId,
-          title: row.title,
-          description: row.description,
-          mediaType: "video",
-          videoType: row.videoType,
-          fileKey: row.fileKey,
-          url: row.url,
-          thumbnailUrl: row.thumbnailUrl,
-          mimeType: row.mimeType,
-          fileSize: row.fileSize,
-          duration: row.duration,
-          uploadedBy: row.uploadedBy,
-          status: row.status,
-          displayOrder: row.displayOrder,
-          showOnHome: false,
-          altText: null,
-          createdAt: row.createdAt,
-          updatedAt: row.updatedAt,
-        }),
-      );
-    }
-
-    if (toInsert.length > 0) {
-      await this.mediaRepo.save(toInsert);
-    }
-  }
-
-  private async migrateLegacyImages() {
-    const existing = await this.mediaRepo.find({
-      where: { legacySource: "images" },
-      select: { legacyId: true },
-    });
-    const migratedIds = new Set(existing.map((row) => row.legacyId).filter((id): id is number => typeof id === "number"));
-
-    const legacyRows = await this.legacyImageRepo.find();
-    const toInsert: Media[] = [];
-
-    for (const row of legacyRows) {
-      if (migratedIds.has(row.id)) {
-        continue;
-      }
-
-      toInsert.push(
-        this.mediaRepo.create({
-          legacySource: "images",
-          legacyId: row.id,
-          churchId: row.churchId,
-          categoryId: null,
-          title: row.title,
-          description: row.description,
-          mediaType: "image",
-          videoType: null,
-          fileKey: row.fileKey,
-          url: row.url,
-          thumbnailUrl: null,
-          mimeType: row.mimeType,
-          fileSize: row.fileSize,
-          duration: null,
-          uploadedBy: row.uploadedBy,
-          status: row.status,
-          displayOrder: row.displayOrder,
-          showOnHome: row.showOnHome,
-          altText: row.title,
-          createdAt: row.createdAt,
-          updatedAt: row.updatedAt,
-        }),
-      );
-    }
-
-    if (toInsert.length > 0) {
-      await this.mediaRepo.save(toInsert);
     }
   }
 
@@ -580,7 +444,7 @@ export class MediaService {
       .join(" ");
   }
 
-  private toCategoryDto(row: ContentCategory) {
+  private toCategoryDto(row: MediaCategory) {
     return {
       id: row.id,
       churchId: row.churchId,

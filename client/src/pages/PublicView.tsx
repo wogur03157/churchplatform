@@ -32,6 +32,7 @@ import FontSizePicker from "@/components/FontSizePicker";
 import VideoModal from "@/components/home/VideoModal";
 import HeroLights from "@/components/HeroLights";
 import FloatingHelp from "@/components/FloatingHelp";
+import PrayerRequestModal from "@/components/PrayerRequestModal";
 import HomeSections from "@/components/HomeSections";
 import IconLogo from "@/components/IconLogo";
 import SiteFooter from "@/components/SiteFooter";
@@ -61,6 +62,8 @@ function formatDate(d: Date | string | null | undefined): string {
 
 // 메인 비주얼 노출 개수. 1이면 단일 이미지, 여러 장으로 돌리려면 늘리면 됩니다. (캐러셀 코드는 유지)
 const HERO_MAX_SLIDES = 1;
+// 배너 반짝이는 빛 효과. 밤 배경(night.png)에 맞춘 효과라, 다른 이미지로 슬라이드할 때는 false로 끕니다.
+const HERO_LIGHTS_ENABLED = true;
 
 function HeroCarousel({
   slides,
@@ -125,7 +128,7 @@ function HeroCarousel({
       `}</style>
 
       <div className="relative h-[110vh] overflow-hidden">
-        <HeroLights />
+        {HERO_LIGHTS_ENABLED && <HeroLights />}
         {/* ── 배경 레이어 (crossfade + Ken Burns scale) ── */}
         {slides.map((s, i) => (
           <div
@@ -313,12 +316,6 @@ export default function PublicView() {
     embedUrl: string;
   } | null>(null);
   const [isPrayerModalOpen, setIsPrayerModalOpen] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isAnonymous, setIsAnonymous] = useState(true);
-  const [prayerName, setPrayerName] = useState("");
-  const [prayerContact, setPrayerContact] = useState("");
-  const [prayerTopic, setPrayerTopic] = useState("영적 성장 및 믿음");
-  const [prayerContent, setPrayerContent] = useState("");
   const [copied, setCopied] = useState(false);
   const [activeCoreValue, setActiveCoreValue] = useState(0);
   const [nextGenIndex, setNextGenIndex] = useState(0);
@@ -441,15 +438,6 @@ export default function PublicView() {
     navigator.clipboard.writeText(address);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handlePrayerSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitted(true);
-    setPrayerName("");
-    setPrayerContact("");
-    setPrayerTopic("영적 성장 및 믿음");
-    setPrayerContent("");
   };
 
   // ─ next gen subpage
@@ -891,147 +879,10 @@ export default function PublicView() {
         />
       )}
 
-      {/* Prayer Request Modal */}
-      {isPrayerModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-[var(--color-brand-brown)]/65 backdrop-blur-sm"
-            onClick={() => setIsPrayerModalOpen(false)}
-          />
-          <div className="relative bg-[var(--color-brand-cream)] w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-[var(--color-brand-gold)]/20 flex flex-col max-h-[90vh] z-10 animate-in zoom-in duration-200">
-            <div className="p-6 pb-4 border-b border-[var(--color-brand-gold)]/10 flex items-center justify-between bg-white">
-              <div>
-                <h3 className="font-serif text-xl md:text-2xl font-bold text-[var(--color-brand-brown)]">
-                  Digital Prayer Room
-                </h3>
-                <p className="text-xs text-[var(--color-brand-brown)]/50">
-                  마음의 기도 제목을 보내주시면 함께 기도하겠습니다.
-                </p>
-              </div>
-              <button
-                onClick={() => setIsPrayerModalOpen(false)}
-                className="w-10 h-10 rounded-full bg-[var(--color-brand-cream)] flex items-center justify-center text-[var(--color-brand-brown)] hover:bg-[var(--color-brand-sage)] hover:text-white transition-all shadow-sm cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto flex-1">
-              {isSubmitted ? (
-                <div className="text-center py-12 px-4 flex flex-col items-center animate-in zoom-in duration-200">
-                  <div className="w-16 h-16 bg-[var(--color-brand-sage)]/10 text-[var(--color-brand-sage)] rounded-full flex items-center justify-center mb-6">
-                    <Heart className="w-8 h-8 fill-[var(--color-brand-sage)] text-[var(--color-brand-sage)]" />
-                  </div>
-                  <h4 className="font-serif text-2xl font-bold text-[var(--color-brand-brown)] mb-3">
-                    소중한 기도가 접수되었습니다
-                  </h4>
-                  <p className="text-[var(--color-brand-brown)]/70 text-sm leading-relaxed max-w-xs mx-auto mb-8">
-                    익명 또는 남겨주신 마음 그대로, 영신교회 교역자들이 소중히
-                    마음을 모아 기도하겠습니다.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setIsPrayerModalOpen(false);
-                      setIsSubmitted(false);
-                    }}
-                    className="bg-[var(--color-brand-brown)] text-white hover:bg-[var(--color-brand-sage)] px-8 py-3 rounded-full text-sm font-medium transition-all shadow-lg active:scale-95 cursor-pointer"
-                  >
-                    닫기
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handlePrayerSubmit} className="space-y-5">
-                  <div>
-                    <label className="text-[11px] font-semibold text-[var(--color-brand-brown)]/70 block mb-2">
-                      작성 방식
-                    </label>
-                    <div className="grid grid-cols-2 gap-2 bg-[var(--color-brand-gold)]/10 p-1.5 rounded-2xl">
-                      <button
-                        type="button"
-                        onClick={() => setIsAnonymous(true)}
-                        className={`py-2.5 px-4 rounded-xl text-xs font-semibold transition-all ${isAnonymous ? "bg-[var(--color-brand-brown)] text-white shadow-md" : "text-[var(--color-brand-brown)]/60 hover:text-[var(--color-brand-brown)]"}`}
-                      >
-                        무기명 (익명 기재)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsAnonymous(false)}
-                        className={`py-2.5 px-4 rounded-xl text-xs font-semibold transition-all ${!isAnonymous ? "bg-[var(--color-brand-brown)] text-white shadow-md" : "text-[var(--color-brand-brown)]/60 hover:text-[var(--color-brand-brown)]"}`}
-                      >
-                        기명 (이름 기재)
-                      </button>
-                    </div>
-                  </div>
-                  {!isAnonymous && (
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-semibold text-[var(--color-brand-brown)]/70 block">
-                        이름
-                      </label>
-                      <input
-                        type="text"
-                        required={!isAnonymous}
-                        value={prayerName}
-                        onChange={e => setPrayerName(e.target.value)}
-                        placeholder="기도요청자 성함을 입력해 주세요"
-                        className="w-full bg-white border border-[var(--color-brand-gold)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-brand-brown)] focus:outline-none focus:border-[var(--color-brand-sage)] transition-all placeholder:text-[var(--color-brand-brown)]/30"
-                      />
-                    </div>
-                  )}
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[var(--color-brand-brown)]/70 block">
-                      연락처
-                    </label>
-                    <input
-                      type="tel"
-                      value={prayerContact}
-                      onChange={e => setPrayerContact(e.target.value)}
-                      placeholder="예: 010-1234-5678"
-                      className="w-full bg-white border border-[var(--color-brand-gold)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-brand-brown)] focus:outline-none focus:border-[var(--color-brand-sage)] transition-all placeholder:text-[var(--color-brand-brown)]/30"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[var(--color-brand-brown)]/70 block">
-                      기도 분야
-                    </label>
-                    <select
-                      value={prayerTopic}
-                      onChange={e => setPrayerTopic(e.target.value)}
-                      className="w-full bg-white border border-[var(--color-brand-gold)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-brand-brown)] focus:outline-none focus:border-[var(--color-brand-sage)] transition-all cursor-pointer"
-                    >
-                      <option value="영적 성장 및 믿음">
-                        영적 성장 및 믿음
-                      </option>
-                      <option value="가정과 자녀">가정과 자녀</option>
-                      <option value="건강 및 치유">건강 및 치유</option>
-                      <option value="직장과 사업/진로">직장과 사업/진로</option>
-                      <option value="기타 기도제목">기타 기도제목</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[var(--color-brand-brown)]/70 block">
-                      기도 내용
-                    </label>
-                    <textarea
-                      required
-                      rows={4}
-                      value={prayerContent}
-                      onChange={e => setPrayerContent(e.target.value)}
-                      placeholder="함께 기도가 필요한 고충이나 소중한 기도제목을 적어주세요."
-                      className="w-full bg-white border border-[var(--color-brand-gold)]/20 rounded-2xl px-4 py-3 text-sm text-[var(--color-brand-brown)] focus:outline-none focus:border-[var(--color-brand-sage)] transition-all resize-none placeholder:text-[var(--color-brand-brown)]/30"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 bg-[var(--color-brand-brown)] hover:bg-[var(--color-brand-sage)] text-white rounded-2xl text-sm font-semibold transition-all shadow-lg hover:-translate-y-0.5 active:translate-y-0 mt-2 flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Heart className="w-4 h-4" />
-                    기도 요청 보내기
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <PrayerRequestModal
+        open={isPrayerModalOpen}
+        onClose={() => setIsPrayerModalOpen(false)}
+      />
 
       {/* Floating Message */}
       {floatingMessage && (
@@ -1062,10 +913,7 @@ export default function PublicView() {
       )}
 
       <FloatingHelp
-        onPrayerRequest={() => {
-          setIsPrayerModalOpen(true);
-          setIsSubmitted(false);
-        }}
+        onPrayerRequest={() => setIsPrayerModalOpen(true)}
       />
     </div>
   );

@@ -1,14 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ContentCategory } from "../content-pages/entities/content-category.entity";
-import { Image } from "../images/entities/image.entity";
-import { VideoCategory } from "../video-categories/entities/video-category.entity";
-import { Video } from "../videos/entities/video.entity";
 import { Media } from "./entities/media.entity";
+import { MediaCategory } from "./entities/media-category.entity";
 import { MediaService } from "./media.service";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Media, ContentCategory, Video, Image, VideoCategory])],
+  imports: [TypeOrmModule.forFeature([Media, MediaCategory])],
   providers: [MediaService],
   exports: [MediaService],
 })

@@ -44,22 +44,32 @@ import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 import { Button } from "./ui/button";
 
-const NAV_ITEMS = [
+// archived: 보관 메뉴. 사이드바에서 숨기지만 화면·API·라우트는 남겨 둡니다(주소로 직접 접근 가능).
+// 다시 켜려면 archived 값을 지우면 됩니다. 근거: 2차 결정 Q4 (z_docs/admin-plan-2026-11.md)
+type NavItem = {
+  icon: typeof LayoutDashboard;
+  label: string;
+  path: string;
+  permKey: string | null;
+  archived?: string;
+};
+
+const NAV_ITEMS: NavItem[] = [
   { icon: LayoutDashboard, label: "대시보드", path: "/admin", permKey: null },
-  { icon: FileText, label: "공지사항", path: "/admin/announcements", permKey: "announcements" },
+  { icon: FileText, label: "공지사항", path: "/admin/announcements", permKey: "announcements", archived: "2단계 게시판(교회소식)으로 대체 예정" },
   { icon: ImageIcon, label: "이미지", path: "/admin/images", permKey: "images" },
   { icon: Video, label: "영상", path: "/admin/videos", permKey: "videos" },
   { icon: Tag, label: "미디어 카테고리", path: "/admin/video-categories", permKey: "video_categories" },
-  { icon: MessageSquare, label: "플로팅 메시지", path: "/admin/floating-messages", permKey: "floating_messages" },
-  { icon: Layers, label: "팝업", path: "/admin/popups", permKey: "popups" },
-  { icon: Settings, label: "레이아웃 설정", path: "/admin/layout", permKey: "layout_settings" },
-  { icon: Users, label: "그룹 관리", path: "/admin/page-groups", permKey: "page_groups" },
+  { icon: MessageSquare, label: "플로팅 메시지", path: "/admin/floating-messages", permKey: "floating_messages", archived: "지금 디자인에 없음. 플로팅 버튼은 content/floating.ts" },
+  { icon: Layers, label: "팝업", path: "/admin/popups", permKey: "popups", archived: "폼 연결 기능은 만들고 보관 (3차 결정 5-2)" },
+  { icon: Settings, label: "레이아웃 설정", path: "/admin/layout", permKey: "layout_settings", archived: "예전 디자인 기준. 4단계 홈 블록화 때 재설계" },
+  { icon: Users, label: "그룹 관리", path: "/admin/page-groups", permKey: "page_groups", archived: "메뉴 CMS로 흡수 예정 (3차 결정 5-4)" },
   { icon: FormInput, label: "폼 설정", path: "/admin/form-config", permKey: "form_config" },
   { icon: ClipboardList, label: "신청 내역", path: "/admin/form-submissions", permKey: "form_submissions" },
-  { icon: FileText, label: "페이지 카테고리", path: "/admin/content-categories", permKey: null },
-  { icon: FileText, label: "페이지 내용", path: "/admin/content-pages", permKey: null },
+  { icon: FileText, label: "페이지 카테고리", path: "/admin/content-categories", permKey: null, archived: "4단계 메뉴 CMS 때 다시 엶" },
+  { icon: FileText, label: "페이지 내용", path: "/admin/content-pages", permKey: null, archived: "4단계 페이지 타입 정리 때 다시 엶" },
   { icon: Globe, label: "사이트 설정", path: "/admin/site-settings", permKey: "layout_settings" },
-  { icon: Home, label: "홈 섹션 관리", path: "/admin/home-settings", permKey: null },
+  { icon: Home, label: "홈 섹션 관리", path: "/admin/home-settings", permKey: null, archived: "예전 디자인 기준. 4단계 홈 블록화 때 재설계" },
 ] as const;
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -162,7 +172,7 @@ function DashboardLayoutContent({ children, user, logout, setSidebarWidth }: Das
     return permissions.includes(permKey) ? "visible" : "hidden";
   };
 
-  const navItems = NAV_ITEMS.map((item) => ({ ...item, state: getNavState(item.permKey) })).filter(
+  const navItems = NAV_ITEMS.filter((item) => !item.archived).map((item) => ({ ...item, state: getNavState(item.permKey) })).filter(
     (item) => item.state !== "hidden"
   );
 

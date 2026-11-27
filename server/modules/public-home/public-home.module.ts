@@ -8,6 +8,7 @@ import { FloatingMessage } from "../floating-messages/entities/floating-message.
 import { HeroSlide } from "../hero-slides/entities/hero-slide.entity";
 import { LayoutSettingsModule } from "../layout-settings/layout-settings.module";
 import { Media } from "../media/entities/media.entity";
+import { MediaCategory } from "../media/entities/media-category.entity";
 import { Popup } from "../popups/entities/popup.entity";
 import { SiteConfig } from "../site-config/entities/site-config.entity";
 import { PublicHomeController } from "./public-home.controller";
@@ -18,6 +19,7 @@ import { PublicHomeService } from "./public-home.service";
     TypeOrmModule.forFeature([
       Announcement,
       ContentCategory,
+      MediaCategory,
       ContentPage,
       Media,
       SiteConfig,

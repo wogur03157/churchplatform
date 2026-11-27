@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { ContentCategory } from "../../content-pages/entities/content-category.entity";
+import { MediaCategory } from "./media-category.entity";
 
 export type MediaType = "image" | "video";
 export type MediaVideoType = "upload" | "youtube" | "vimeo" | "url";
@@ -29,9 +29,9 @@ export class Media {
   @Column({ type: "int", nullable: true })
   categoryId!: number | null;
 
-  @ManyToOne(() => ContentCategory, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => MediaCategory, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "categoryId" })
-  category!: ContentCategory | null;
+  category!: MediaCategory | null;
 
   @Column({ type: "varchar", length: 255 })
   title!: string;

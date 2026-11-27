@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { Announcement } from "../announcements/entities/announcement.entity";
 import { ContentCategory } from "../content-pages/entities/content-category.entity";
+import { MediaCategory } from "../media/entities/media-category.entity";
 import { ContentPage } from "../content-pages/entities/content-page.entity";
 import { ContentPagesService } from "../content-pages/content-pages.service";
 import { FloatingMessage } from "../floating-messages/entities/floating-message.entity";
@@ -73,6 +74,8 @@ export class PublicHomeService {
     private readonly announcementRepo: Repository<Announcement>,
     @InjectRepository(ContentCategory)
     private readonly contentCategoryRepo: Repository<ContentCategory>,
+    @InjectRepository(MediaCategory)
+    private readonly mediaCategoryRepo: Repository<MediaCategory>,
     @InjectRepository(ContentPage)
     private readonly contentPageRepo: Repository<ContentPage>,
     @InjectRepository(Media)
@@ -285,7 +288,7 @@ export class PublicHomeService {
     }
 
     const [categories, rows] = await Promise.all([
-      this.contentCategoryRepo.find({
+      this.mediaCategoryRepo.find({
         where: { id: In(categoryIds), status: "active" },
         order: { sortOrder: "ASC", id: "ASC" },
       }),

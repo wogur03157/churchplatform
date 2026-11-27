@@ -119,3 +119,4 @@ package-lock.json
 # Claude Code 로컬 설정 (개인별 설정이라 커밋하지 않음)
 .claude/
 docs/
+backups/

@@ -14,7 +14,6 @@ import { Announcement } from "./modules/announcements/entities/announcement.enti
 import { AuthModule } from "./modules/auth/auth.module";
 import { FloatingMessage } from "./modules/floating-messages/entities/floating-message.entity";
 import { FloatingMessagesModule } from "./modules/floating-messages/floating-messages.module";
-import { Image } from "./modules/images/entities/image.entity";
 import { ImagesModule } from "./modules/images/images.module";
 import { LayoutSetting } from "./modules/layout-settings/entities/layout-setting.entity";
 import { LayoutSettingsModule } from "./modules/layout-settings/layout-settings.module";
@@ -22,11 +21,9 @@ import { NotificationsModule } from "./modules/notifications/notifications.modul
 import { OAuthModule } from "./modules/oauth/oauth.module";
 import { StorageModule } from "./modules/storage/storage.module";
 import { User } from "./modules/users/entities/user.entity";
-import { Video } from "./modules/videos/entities/video.entity";
 import { VideosModule } from "./modules/videos/videos.module";
 import { PageGroup } from "./modules/page-groups/entities/page-group.entity";
 import { PageGroupsModule } from "./modules/page-groups/page-groups.module";
-import { VideoCategory } from "./modules/video-categories/entities/video-category.entity";
 import { VideoCategoriesModule } from "./modules/video-categories/video-categories.module";
 import { FormField } from "./modules/form-fields/entities/form-field.entity";
 import { FormFieldsModule } from "./modules/form-fields/form-fields.module";
@@ -42,6 +39,7 @@ import { ContentPagesModule } from "./modules/content-pages/content-pages.module
 import { ContentCategory } from "./modules/content-pages/entities/content-category.entity";
 import { ContentPage } from "./modules/content-pages/entities/content-page.entity";
 import { ContentPageMedia } from "./modules/content-pages/entities/content-page-media.entity";
+import { MediaCategory } from "./modules/media/entities/media-category.entity";
 import { Media } from "./modules/media/entities/media.entity";
 import { PublicHomeModule } from "./modules/public-home/public-home.module";
 import { HomeMinistryItem } from "./modules/home-ministry/entities/home-ministry-item.entity";
@@ -73,8 +71,6 @@ const dbModules = isDbEnabled
         entities: [
           User,
           Announcement,
-          Image,
-          Video,
           FloatingMessage,
           LayoutSetting,
           Church,
@@ -82,7 +78,6 @@ const dbModules = isDbEnabled
           ChurchFeature,
           Popup,
           PageGroup,
-          VideoCategory,
           FormField,
           FormSubmission,
           SiteConfig,
@@ -92,6 +87,7 @@ const dbModules = isDbEnabled
           ContentPage,
           ContentPageMedia,
           Media,
+          MediaCategory,
           HomeMinistryItem,
           HomeNextGenItem,
           HomeCanaan,
