@@ -20,7 +20,7 @@ export const aboutContent: AboutContent = {
   staff: [
     { name: "조은찬 목사", role: "부목사", dept: "행정/1,3교구", img: "/images/staff/cho-eunchan.jpg", link: "/community/departments#young-adult" },
     { name: "김호준 목사", role: "부목사", dept: "초등부/행복한대학/2,4교구", img: "/images/staff/kim-hojun.jpg", link: "/community/departments#elementary" },
-    { name: "김성호 목사", role: "협동목사", dept: "교육총괄/뮤직아카데미", img: "/images/staff/kim-sungho.jpg", link: "/ministry/neighbor-love#music-academy" },
+    { name: "김성호 목사", role: "협동목사", dept: "교육총괄/영신아카데미", img: "/images/staff/kim-sungho.jpg", link: "/ministry/neighbor-love#music-academy" },
     { name: "손창성 전도사", role: "교육전도사", dept: "중고등부/미디어", img: "/images/staff/son-changsung.jpg", link: "/community/departments#youth" },
     { name: "김진영 전도사", role: "교육전도사", dept: "유치부/사랑나눔", img: "/images/staff/kim-jinyoung.jpg", link: "/community/departments#kindergarten" },
     { name: "허승욱 전도사", role: "교육전도사", dept: "새가족/중보기도", img: "/images/staff/heo-seunguk.jpg", link: "/community/new-member" },
