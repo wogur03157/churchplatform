@@ -12,10 +12,7 @@ const fill = (text: string, title: string) => text.replace("{title}", title);
 
 export default function NeighborLove() {
   const [neighborSubpageId, setNeighborSubpageId] = useHashSlug(NEIGHBOR_LOVE_SLUGS);
-  const neighborPhotos = useCategoryPhotos(
-    neighborItems[neighborSubpageId]?.photoCategory,
-    neighborItems[neighborSubpageId]?.photos,
-  );
+  const neighborPhotos = useCategoryPhotos(neighborItems[neighborSubpageId]?.photoCategory);
   return (
     <PublicPageLayout>
         <div className="min-h-screen bg-brand-cream/40 font-sans pb-16">

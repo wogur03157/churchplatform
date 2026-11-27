@@ -49,7 +49,6 @@ export const neighborLoveItems: NeighborLoveItem[] = [
     image: "/images/mission_03.png",
     alt: "Happy senior Asian community laughing and holding tea mugs under warm light",
     photoCategory: "happy-university",
-    photos: ["/images/neighbor/happy-university/01.jpg", "/images/neighbor/happy-university/02.jpg", "/images/neighbor/happy-university/03.jpg"],
   },
   {
     title: "결혼예비학교",

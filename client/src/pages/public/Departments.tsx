@@ -9,7 +9,7 @@ import { useCategoryPhotos } from "@/lib/categoryPhotos";
 export default function Departments() {
   const [index, setIndex] = useHashSlug(DEPARTMENT_SLUGS);
   const dept = departments[index];
-  const photos = useCategoryPhotos(dept.photoCategory, dept.photos);
+  const photos = useCategoryPhotos(dept.photoCategory);
   const L = departmentLabels;
   const customStaffPhotos: Record<number, string> = {};
   const staffPhoto = customStaffPhotos[index] || dept.staffPhoto;

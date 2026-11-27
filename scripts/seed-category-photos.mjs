@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * 지금 홈페이지에 있는 부서·행복한대학 사진을 어드민 "이미지"(media 테이블)에 등록합니다.
+ * 부서·행복한대학 초기 사진을 어드민 "이미지"(media 테이블)에 등록합니다.
  * 등록 후에는 공개 슬라이드가 DB 사진을 보여 주고, 어드민에서 추가·삭제·순서 변경을 할 수 있습니다.
  *
- * - 파일: client/public/images/... → uploads/images/seed/<분류>/NN.jpg 로 복사 (이미 있으면 건너뜀)
+ * - 원본: seed/photos/ (웹에 공개되지 않는 초기 데이터 원본, 이 스크립트만 읽음)
+ * - 파일: seed/photos/... → uploads/images/seed/<분류>/NN.jpg 로 복사 (이미 있으면 건너뜀)
+ *   (Oracle Object Storage 연동 후에는 uploads 대신 스토리지에 올리도록 바꿉니다)
  * - DB: 같은 url의 이미지가 없을 때만 추가 (여러 번 실행해도 중복 없음)
  * - 분류(dept-*, happy-university)는 서버가 시작할 때 만듭니다. 서버를 한 번 띄운 뒤 실행하세요.
  *
@@ -26,12 +28,12 @@ const uploadedByArg = process.argv.find((a) => a.startsWith("--uploaded-by="));
 const UPLOADED_BY = uploadedByArg ? Number(uploadedByArg.split("=")[1]) || 0 : 0;
 
 const SOURCES = [
-  { slug: "dept-toddler", dir: "client/public/images/departments/toddler" },
-  { slug: "dept-kindergarten", dir: "client/public/images/departments/kindergarten" },
-  { slug: "dept-elementary", dir: "client/public/images/departments/elementary" },
-  { slug: "dept-youth", dir: "client/public/images/departments/youth" },
-  { slug: "dept-young-adult", dir: "client/public/images/departments/young-adult" },
-  { slug: "happy-university", dir: "client/public/images/neighbor/happy-university" },
+  { slug: "dept-toddler", dir: "seed/photos/departments/toddler" },
+  { slug: "dept-kindergarten", dir: "seed/photos/departments/kindergarten" },
+  { slug: "dept-elementary", dir: "seed/photos/departments/elementary" },
+  { slug: "dept-youth", dir: "seed/photos/departments/youth" },
+  { slug: "dept-young-adult", dir: "seed/photos/departments/young-adult" },
+  { slug: "happy-university", dir: "seed/photos/neighbor/happy-university" },
 ];
 
 const url = process.env.DATABASE_URL;

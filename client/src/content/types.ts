@@ -140,8 +140,7 @@ export type NeighborLoveItem = {
   image: string;
   alt: string;
   /** 활동 사진 슬라이드 (없으면 숨김) */
-  photos?: string[];
-  /** 어드민 이미지 분류(slug). 이 분류에 발행된 사진이 있으면 photos 대신 보입니다. */
+  /** 사진 슬라이드: 어드민 "이미지"의 분류(slug). 발행된 사진이 없으면 슬라이드를 숨깁니다. */
   photoCategory?: string;
 };
 
@@ -174,8 +173,7 @@ export type Department = {
   introIsQuote?: boolean;
   calendar: DepartmentItem[];
   /** 활동 사진 슬라이드 (없으면 숨김) */
-  photos?: string[];
-  /** 어드민 이미지 분류(slug). 이 분류에 발행된 사진이 있으면 photos 대신 보입니다. */
+  /** 사진 슬라이드: 어드민 "이미지"의 분류(slug). 발행된 사진이 없으면 슬라이드를 숨깁니다. */
   photoCategory?: string;
   /** 처음 방문 안내 카드 표시 여부 */
   showWelcome: boolean;
