@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, Inject, Param, Post, UseGuards } from "@nestjs/common";
 import { InvitationsService } from "./invitations.service";
-import { AdminGuard } from "../auth/guards/admin.guard";
+import { LoginGuard } from "../auth/guards/login.guard";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { User } from "../users/entities/user.entity";
 
@@ -18,8 +18,8 @@ export class InvitationsController {
 
   @Post(":token/accept")
   @HttpCode(200)
-  @UseGuards(AdminGuard)
+  @UseGuards(LoginGuard) // 아직 관리자가 아닌 사용자도 수락할 수 있어야 함
   accept(@Param("token") token: string, @CurrentUser() user: User) {
-    return this.invitationsService.accept(token, user.id);
+    return this.invitationsService.accept(token, user);
   }
 }

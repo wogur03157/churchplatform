@@ -58,4 +58,20 @@ export class AuthController {
     res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: ONE_YEAR_MS });
     return { success: true };
   }
+
+  /** 개발용: 일반 사용자로 로그인 (초대 수락 흐름 테스트) */
+  @Post("dev-user-login")
+  @HttpCode(200)
+  async devUserLogin(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response
+  ) {
+    if (process.env.NODE_ENV !== "development") {
+      throw new ForbiddenException("Dev login is not available in production");
+    }
+    const token = await this.authService.devUserLogin();
+    const cookieOptions = this.authService.getSessionCookieOptions(req);
+    res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+    return { success: true };
+  }
 }

@@ -38,6 +38,7 @@ import {
   PanelLeft,
   Settings,
   Tag,
+  UserCog,
   Users,
   Video,
 } from "lucide-react";
@@ -72,6 +73,7 @@ const NAV_ITEMS: NavItem[] = [
   { icon: ClipboardList, label: "신청 내역", path: "/admin/form-submissions", permKey: "form_submissions" },
   { icon: FileText, label: "페이지 카테고리", path: "/admin/content-categories", permKey: null, archived: "4단계 메뉴 CMS 때 다시 엶" },
   { icon: FileText, label: "페이지 내용", path: "/admin/content-pages", permKey: null, archived: "4단계 페이지 타입 정리 때 다시 엶" },
+  { icon: UserCog, label: "관리자", path: "/admin/managers", permKey: null },
   { icon: Globe, label: "사이트 설정", path: "/admin/site-settings", permKey: "layout_settings" },
   { icon: Home, label: "홈 섹션 관리", path: "/admin/home-settings", permKey: null, archived: "예전 디자인 기준. 4단계 홈 블록화 때 재설계" },
 ] as const;

@@ -195,6 +195,19 @@ export class AuthService {
     return this.createSessionToken(devOpenId, "Dev Church Admin");
   }
 
+  /** 개발용: 아직 관리자가 아닌 일반 사용자(초대 수락 테스트용). 역할은 처음 만들 때만 user. */
+  async devUserLogin(): Promise<string> {
+    if (process.env.NODE_ENV !== "development") {
+      throw new Error("Dev login is only available in development mode");
+    }
+    const devOpenId = "__dev_user__";
+    await this.userRepository.upsert(
+      { openId: devOpenId, name: "Dev User", email: "dev@user.local", loginMethod: "dev", lastSignedIn: new Date() },
+      { conflictPaths: ["openId"] }
+    );
+    return this.createSessionToken(devOpenId, "Dev User");
+  }
+
   async authenticateRequest(req: Request): Promise<User | null> {
     const cookies = parseCookieHeader(req.headers.cookie ?? "");
     const session = await this.verifySession(cookies[COOKIE_NAME]);

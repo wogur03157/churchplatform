@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Building2, CheckCircle, LogIn, XCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { useState } from "react";
+import { getLoginUrl } from "@/const";
 
 type InvitationInfo = {
   valid: boolean;
@@ -85,7 +86,7 @@ export default function AdminInvite() {
       <StatusCard
         icon={<XCircle className="h-12 w-12 text-destructive" />}
         title="만료된 초대"
-        description="초대 링크가 만료되었습니다. 슈퍼어드민에게 재초대를 요청하세요."
+        description="초대 링크가 만료되었습니다. 교회 관리자(소유자)에게 새 링크를 요청해 주세요."
       />
     );
   }
@@ -122,9 +123,15 @@ export default function AdminInvite() {
           {!isAuthenticated ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground text-center">
-                수락하려면 먼저 Google 계정으로 로그인하세요
+                수락하려면 초대받은 이메일의 Google 계정으로 로그인하세요
               </p>
-              <Button className="w-full" onClick={() => navigate("/admin/login")}>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  // 로그인 후 이 초대 페이지로 돌아옵니다
+                  window.location.href = `${getLoginUrl()}?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                }}
+              >
                 <LogIn className="mr-2 h-4 w-4" /> Google로 로그인
               </Button>
             </div>

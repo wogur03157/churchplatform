@@ -3,6 +3,15 @@ import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import type { Request, Response } from "express";
 import { AuthService } from "../auth/auth.service";
 
+const RETURN_TO_COOKIE = "oauth_return_to";
+
+/** 로그인 후 돌아갈 주소. 같은 사이트 안의 경로만 허용합니다(외부 주소로 보내기 방지). */
+function safeReturnTo(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  return value.slice(0, 500);
+}
+
 @Controller("oauth")
 export class OAuthController {
   constructor(
@@ -11,7 +20,16 @@ export class OAuthController {
   ) {}
 
   @Get("google")
-  googleLogin(@Req() req: Request, @Res() res: Response) {
+  googleLogin(@Req() req: Request, @Res() res: Response, @Query("returnTo") returnTo?: string) {
+    // 초대 링크처럼 로그인 후 원래 페이지로 돌아와야 하는 경우 (예: /admin/invite?token=...)
+    const target = safeReturnTo(returnTo);
+    if (target) {
+      res.cookie(RETURN_TO_COOKIE, target, {
+        ...this.authService.getSessionCookieOptions(req),
+        maxAge: 10 * 60 * 1000,
+      });
+    }
+
     const callbackUrl =
       process.env.OAUTH_CALLBACK_URL ??
       `${req.protocol}://${req.headers.host}/api/oauth/callback`;
@@ -67,7 +85,11 @@ export class OAuthController {
         maxAge: ONE_YEAR_MS,
       });
 
-      res.redirect(302, "/");
+      const cookieHeader = req.headers.cookie ?? "";
+      const match = cookieHeader.match(new RegExp(`(?:^|; )${RETURN_TO_COOKIE}=([^;]*)`));
+      const returnTo = match ? safeReturnTo(decodeURIComponent(match[1])) : null;
+      res.clearCookie(RETURN_TO_COOKIE, { ...cookieOptions, maxAge: -1 });
+      res.redirect(302, returnTo ?? "/");
     } catch (error) {
       console.error("[OAuth] Callback failed", error);
       res.status(500).json({ error: "OAuth callback failed" });

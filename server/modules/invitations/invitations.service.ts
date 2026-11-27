@@ -30,35 +30,40 @@ export class InvitationsService {
   async findByToken(token: string) {
     const inv = await this.invitationRepo.findOne({ where: { token } });
     if (!inv) return null;
+    const [church] = await this.invitationRepo.manager.query("SELECT name FROM churches WHERE id = ?", [inv.churchId]);
     return {
       valid: !inv.usedAt && new Date() < inv.expiresAt,
       email: inv.email,
       churchId: inv.churchId,
+      churchName: church?.name ?? null,
       expiresAt: inv.expiresAt,
       used: !!inv.usedAt,
     };
   }
 
-  async accept(token: string, userId: number): Promise<{ success: boolean; message?: string }> {
+  /**
+   * 초대 수락: 로그인한 Google 계정 이메일이 초대 이메일과 같아야 합니다.
+   * 수락하면 그 교회의 편집자로 등록되고, 일반 사용자면 church_admin으로 올라갑니다.
+   */
+  async accept(token: string, user: User): Promise<{ success: boolean; message?: string }> {
     const inv = await this.invitationRepo.findOne({ where: { token } });
     if (!inv) return { success: false, message: "유효하지 않은 초대입니다" };
     if (inv.usedAt) return { success: false, message: "이미 사용된 초대입니다" };
     if (new Date() > inv.expiresAt) return { success: false, message: "만료된 초대입니다" };
-
-    // 이미 해당 교회 관리자인지 확인
-    const existing = await this.churchAdminRepo.findOne({
-      where: { churchId: inv.churchId, userId },
-    });
-    if (!existing) {
-      await this.churchAdminRepo.save({ churchId: inv.churchId, userId });
+    if ((user.email ?? "").toLowerCase() !== inv.email.toLowerCase()) {
+      return {
+        success: false,
+        message: `초대받은 이메일(${inv.email})로 로그인해 주세요. 지금 로그인한 계정: ${user.email ?? "알 수 없음"}`,
+      };
     }
 
-    // 역할이 user이면 church_admin으로 업그레이드
-    await this.userRepo.update(
-      { id: userId, role: "user" as any },
-      { role: "church_admin" as any },
-    );
-
+    const existing = await this.churchAdminRepo.findOne({ where: { churchId: inv.churchId, userId: user.id } });
+    if (!existing) {
+      await this.churchAdminRepo.save(this.churchAdminRepo.create({ churchId: inv.churchId, userId: user.id, role: "editor" }));
+    }
+    if (user.role === "user") {
+      await this.userRepo.update({ id: user.id }, { role: "church_admin" as any });
+    }
     await this.invitationRepo.update({ id: inv.id }, { usedAt: new Date() });
     return { success: true };
   }
