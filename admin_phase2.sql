@@ -39,3 +39,67 @@ INSERT IGNORE INTO form_types (`key`, name, description, kind, isSystem, display
 
 -- 2-2. 팝업에 연결할 폼
 ALTER TABLE popups ADD COLUMN formType varchar(50) NULL AFTER linkUrl;
+
+-- 2-3. 게시판 공통 구조 (교회소식 = notice 보드형, 사역갤러리 = gallery 블록형)
+--      새 테이블만 만듭니다. 기존 announcements(공지사항, 보관 메뉴)는 그대로 둡니다.
+CREATE TABLE IF NOT EXISTS boards (
+  id int NOT NULL AUTO_INCREMENT,
+  churchId int DEFAULT NULL,
+  `key` varchar(50) NOT NULL,
+  name varchar(100) NOT NULL,
+  type enum('notice','gallery') NOT NULL,
+  categories json DEFAULT NULL,
+  status enum('active','inactive') NOT NULL DEFAULT 'active',
+  displayOrder int NOT NULL DEFAULT 0,
+  createdAt datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updatedAt datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  UNIQUE KEY UQ_boards_key (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS posts (
+  id int NOT NULL AUTO_INCREMENT,
+  boardId int NOT NULL,
+  category varchar(50) DEFAULT NULL,
+  title varchar(200) NOT NULL,
+  summary text,
+  thumbnailUrl varchar(1024) DEFAULT NULL,
+  blocks json DEFAULT NULL,
+  postDate date NOT NULL,
+  status enum('published','draft') NOT NULL DEFAULT 'draft',
+  createdBy int DEFAULT NULL,
+  createdAt datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updatedAt datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY IDX_posts_board_date (boardId, postDate),
+  CONSTRAINT FK_posts_board FOREIGN KEY (boardId) REFERENCES boards (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS post_media (
+  id int NOT NULL AUTO_INCREMENT,
+  postId int NOT NULL,
+  url varchar(1024) NOT NULL,
+  altText varchar(255) DEFAULT NULL,
+  sortOrder int NOT NULL DEFAULT 0,
+  createdAt datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY IDX_post_media_post (postId),
+  CONSTRAINT FK_post_media_post FOREIGN KEY (postId) REFERENCES posts (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 기본 게시판 (서버도 시작할 때 없으면 만듭니다)
+INSERT IGNORE INTO boards (`key`, name, type, categories, displayOrder) VALUES
+  ('notice', '교회소식', 'notice', JSON_ARRAY('주보', '포스터'), 10),
+  ('gallery', '사역갤러리', 'gallery', JSON_ARRAY('사랑나눔', '다음세대', '주민사랑', '교육/양육', '문화/양육', '선교', '찬양'), 20);
+
+-- ③ 검증
+SELECT `key`, name, kind, isSystem, status FROM form_types ORDER BY displayOrder;
+SHOW COLUMNS FROM popups LIKE 'formType';
+SELECT `key`, name, type, categories FROM boards ORDER BY displayOrder;
+SELECT COUNT(*) AS posts FROM posts;
+
+-- ---------------------------------------------------------------------
+-- 되돌리기 (예전 서버 코드로 돌아갈 때)
+-- DROP TABLE post_media; DROP TABLE posts; DROP TABLE boards;
+-- ALTER TABLE popups DROP COLUMN formType;
+-- DROP TABLE form_types;

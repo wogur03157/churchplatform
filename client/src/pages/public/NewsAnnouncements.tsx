@@ -3,10 +3,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronLeft, FileText, Search, X } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
-import { DEFAULT_NOTICE_POSTS, noticeImages } from "@/data/siteContent";
 import { noticesContent } from "@/content/news";
+import { usePublicBoard, type PublicPost } from "@/lib/posts";
 
-const NOTICE_POSTS = DEFAULT_NOTICE_POSTS;
+const noticeImages = (post: PublicPost) => post.images;
 const NOTICE_PAGE_SIZE = 6;
 
 /** 이미지만 보는 새 창을 엽니다. */
@@ -15,6 +15,9 @@ function openImageWindow(id: number) {
 }
 
 export default function NewsAnnouncements() {
+  // DB(어드민 교회소식)에 발행된 글이 있으면 DB, 없으면 정적 샘플. 분류 탭도 DB 게시판 분류를 따릅니다.
+  const { posts: NOTICE_POSTS, categories } = usePublicBoard("notice");
+  const filters = categories ? ["전체", ...categories] : noticesContent.filters;
   const [noticeFilter, setNoticeFilter] = useState("전체");
   const [noticeSearch, setNoticeSearch] = useState("");
   const [visibleNoticeCount, setVisibleNoticeCount] = useState(NOTICE_PAGE_SIZE);
@@ -59,7 +62,7 @@ export default function NewsAnnouncements() {
             <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
               {/* Category selector */}
               <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-                {noticesContent.filters.map((cat) => (
+                {filters.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setNoticeFilter(cat)}

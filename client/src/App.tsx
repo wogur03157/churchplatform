@@ -21,6 +21,7 @@ import AdminSiteSettings from "./pages/admin/SiteSettings";
 import AdminContentCategories from "./pages/admin/ContentCategories";
 import AdminContentPages from "./pages/admin/ContentPages";
 import AdminHomeSettings from "./pages/admin/HomeSettings";
+import AdminBoardPosts from "./pages/admin/BoardPosts";
 import PublicView from "./pages/PublicView";
 import AnnouncementDetail from "./pages/AnnouncementDetail";
 import AdminLogin from "./pages/AdminLogin";
@@ -71,6 +72,9 @@ function Router() {
 
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/invite" component={AdminInvite} />
+      <Route path="/admin/boards/:key">
+        <DashboardLayout><AdminBoardPosts /></DashboardLayout>
+      </Route>
       <Route path="/admin/announcements">
         <DashboardLayout><AdminAnnouncements /></DashboardLayout>
       </Route>

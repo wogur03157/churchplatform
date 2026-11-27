@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar, ChevronDown, ChevronLeft } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
-import { DEFAULT_MINISTRY_POSTS } from "@/data/siteContent";
 import { ministryContent } from "@/content/news";
-
-const MINISTRY_POSTS = DEFAULT_MINISTRY_POSTS;
+import PostBlocks from "@/components/blocks/PostBlocks";
+import { usePublicBoard } from "@/lib/posts";
 
 export default function MinistryBoard() {
+  // DB(어드민 사역갤러리)에 발행된 글이 있으면 DB, 없으면 정적 샘플
+  const { posts: MINISTRY_POSTS } = usePublicBoard("gallery");
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
   // 화면 너비에 따라 한 번에 보이는 개수 (디자인과 동일: 모바일 5, 태블릿 6, 데스크탑 12)
   const [windowWidth, setWindowWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
@@ -25,45 +26,6 @@ export default function MinistryBoard() {
   const selectedPost = selectedPostId === null ? null : MINISTRY_POSTS.find((post) => post.id === selectedPostId) ?? null;
 
   if (selectedPost) {
-    const categoryImages: Record<string, string[]> = {
-      "사랑나눔": [
-        "https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?q=80&w=600&auto=format&fit=crop",
-      ],
-      "다음세대": [
-        "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=600&auto=format&fit=crop",
-      ],
-      "문화/양육": [
-        "https://images.unsplash.com/photo-1511067007398-7e4b90a6155e?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=800&auto=format&fit=crop",
-      ],
-      "주민사랑": [
-        "https://images.unsplash.com/photo-1532996127006-29141084ca39?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1504159506876-f8338247a14a?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1464226184884-fa280b87c3a9?q=80&w=600&auto=format&fit=crop",
-      ],
-      "교육/양육": [
-        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?q=80&w=600&auto=format&fit=crop",
-      ],
-      "선교": [
-        "https://images.unsplash.com/photo-1526976721720-6fe210946884?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1509099836639-18ba1795216d?q=80&w=600&auto=format&fit=crop",
-      ],
-      "찬양": [
-        "https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?q=80&w=600&auto=format&fit=crop",
-      ],
-    };
-    const extraImgs = categoryImages[selectedPost.category] ?? categoryImages["사랑나눔"];
-    const postImages = Array.from(new Set([selectedPost.img, ...extraImgs])).slice(0, 3);
     const closeDetail = () => {
       setSelectedPostId(null);
       window.scrollTo(0, 0);
@@ -86,27 +48,15 @@ export default function MinistryBoard() {
               <span className="hidden sm:inline text-brand-gold/40">•</span>
               <span>영신교회 동정</span>
             </div>
-            <div className="mb-8 overflow-hidden rounded-2xl shadow-sm">
-              <img src={postImages[0]} alt={selectedPost.title} className="w-full h-auto max-h-[31.25rem] object-cover" referrerPolicy="no-referrer" />
-            </div>
-            <p className="text-base sm:text-lg text-brand-brown/85 leading-relaxed mb-8 whitespace-pre-line font-light break-keep">{selectedPost.desc}</p>
-            <h3 className="font-serif text-xl font-bold text-brand-brown mt-12 mb-4 leading-snug">나눔의 기쁨이 싹트는 은혜로운 순간들</h3>
-            <p className="text-base text-brand-brown/75 leading-relaxed mb-8 font-light break-keep">영신교회 공동체 성도들의 기쁜 동참 속에 진행된 이번 사역은 일회성의 섬김을 넘어, 주님의 사랑을 삶의 자리에서 성실하게 구현하는 소중한 시간이었습니다. 우리의 작은 섬김이 씨앗이 되어 영과 육의 회복을 일구고, 마침내 풍성한 하늘의 열매들을 거둘 수 있기를 고대합니다.</p>
-            {postImages[1] && (
-              <div className="my-10 overflow-hidden rounded-2xl shadow-sm">
-                <img src={postImages[1]} alt="사역 현장 상세 모습" className="w-full h-auto max-h-[28.125rem] object-cover" referrerPolicy="no-referrer" />
+            {selectedPost.img && (
+              <div className="mb-8 overflow-hidden rounded-2xl shadow-sm">
+                <img src={selectedPost.img} alt={selectedPost.title} className="w-full h-auto max-h-[31.25rem] object-cover" referrerPolicy="no-referrer" />
               </div>
             )}
-            <p className="text-base text-brand-brown/75 leading-relaxed mb-8 font-light break-keep">각 파트에서 보이지 않는 곳까지 수고해주신 모든 봉사자분들의 손길 위에 하늘의 위로와 기쁨이 충만하게 머무시길 기원합니다. 영신교회는 언제나 이웃을 사랑하며 영생의 소망을 나누는 따뜻한 소통의 사역을 멈추지 않고 이어가겠습니다.</p>
-            {postImages[2] && (
-              <div className="my-10 overflow-hidden rounded-2xl shadow-sm">
-                <img src={postImages[2]} alt="사역 현장 스케치 모습" className="w-full h-auto max-h-[28.125rem] object-cover" referrerPolicy="no-referrer" />
-              </div>
+            {selectedPost.desc && (
+              <p className="text-base sm:text-lg text-brand-brown/85 leading-relaxed mb-8 whitespace-pre-line font-light break-keep">{selectedPost.desc}</p>
             )}
-            <div className="bg-brand-cream/30 p-6 sm:p-8 rounded-2xl border border-brand-gold/10 my-12 text-center">
-              <p className="font-serif italic text-base sm:text-lg text-brand-brown/80 leading-relaxed mb-2 break-keep">"서로 사랑하며 격려하고, 선한 일에 더욱 열심을 내는 복된 성도의 삶이 되기를 축복합니다."</p>
-              <span className="text-xs text-brand-gold font-mono tracking-wider">영신교회 교우 일동</span>
-            </div>
+            <PostBlocks blocks={selectedPost.blocks} alt={selectedPost.title} />
             <div className="pt-8 border-t border-brand-gold/15 flex justify-center mt-12 font-sans">
               <button type="button" onClick={closeDetail} className="w-full sm:w-auto px-6 py-3 bg-brand-brown hover:bg-brand-sage text-white text-sm font-semibold rounded-2xl text-center transition-all cursor-pointer shadow-md">
                 사역갤러리 목록으로

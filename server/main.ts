@@ -56,6 +56,8 @@ async function bootstrap() {
       "/floating-messages",
       "/form-fields",
       "/form-types",
+      "/boards",
+      "/posts",
       "/hero-slides",
       "/layout-settings",
       "/public",

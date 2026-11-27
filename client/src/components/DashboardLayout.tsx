@@ -27,7 +27,9 @@ import {
   FormInput,
   Globe,
   Home,
+  GalleryHorizontal,
   Image as ImageIcon,
+  Newspaper,
   Layers,
   LayoutDashboard,
   Lock,
@@ -57,6 +59,8 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { icon: LayoutDashboard, label: "대시보드", path: "/admin", permKey: null },
   { icon: FileText, label: "공지사항", path: "/admin/announcements", permKey: "announcements", archived: "2단계 게시판(교회소식)으로 대체 예정" },
+  { icon: Newspaper, label: "교회소식", path: "/admin/boards/notice", permKey: null },
+  { icon: GalleryHorizontal, label: "사역갤러리", path: "/admin/boards/gallery", permKey: null },
   { icon: ImageIcon, label: "이미지", path: "/admin/images", permKey: "images" },
   { icon: Video, label: "영상", path: "/admin/videos", permKey: "videos" },
   { icon: Tag, label: "미디어 카테고리", path: "/admin/video-categories", permKey: "video_categories" },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { DEFAULT_NOTICE_POSTS, noticeImages } from "@/data/siteContent";
+import { usePublicBoard } from "@/lib/posts";
 
 const ZOOM_MIN = 50;
 const ZOOM_MAX = 300;
@@ -10,7 +10,8 @@ const ZOOM_STEP = 25;
 /** 교회소식 이미지를 새 창에서 이미지만 보여줍니다. 여러 장은 세로로 이어지고, +/- 버튼으로 확대합니다. */
 export default function NoticeImageViewer() {
   const { id } = useParams<{ id: string }>();
-  const post = DEFAULT_NOTICE_POSTS.find((item) => item.id === Number(id));
+  const { posts, isLoading } = usePublicBoard("notice");
+  const post = posts.find((item) => item.id === Number(id));
   const [zoom, setZoom] = useState(100);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function NoticeImageViewer() {
   }, []);
 
   if (!post) {
+    if (isLoading) return <div className="min-h-screen bg-neutral-900" />;
     return <div className="min-h-screen bg-neutral-900 text-white/60 flex items-center justify-center font-sans">이미지를 찾을 수 없습니다.</div>;
   }
 
@@ -38,7 +40,7 @@ export default function NoticeImageViewer() {
     <div className="min-h-screen bg-neutral-900 font-sans">
       <div className="overflow-x-auto py-6 px-4">
         <div className="mx-auto space-y-4" style={{ width: `calc(min(100vw - 2rem, 56rem) * ${zoom / 100})` }}>
-          {noticeImages(post).map((src, index) => (
+          {post.images.map((src, index) => (
             <img key={src + index} src={src} alt={`${post.title} ${index + 1}`} className="block w-full h-auto" referrerPolicy="no-referrer" />
           ))}
         </div>

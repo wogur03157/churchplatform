@@ -26,6 +26,10 @@ import { PageGroup } from "./modules/page-groups/entities/page-group.entity";
 import { PageGroupsModule } from "./modules/page-groups/page-groups.module";
 import { VideoCategoriesModule } from "./modules/video-categories/video-categories.module";
 import { FormField } from "./modules/form-fields/entities/form-field.entity";
+import { Board } from "./modules/boards/entities/board.entity";
+import { Post } from "./modules/boards/entities/post.entity";
+import { PostMedia } from "./modules/boards/entities/post-media.entity";
+import { BoardsModule } from "./modules/boards/boards.module";
 import { FormType } from "./modules/form-fields/entities/form-type.entity";
 import { FormFieldsModule } from "./modules/form-fields/form-fields.module";
 import { FormSubmission } from "./modules/form-submissions/entities/form-submission.entity";
@@ -81,6 +85,9 @@ const dbModules = isDbEnabled
           PageGroup,
           FormField,
           FormType,
+          Board,
+          Post,
+          PostMedia,
           FormSubmission,
           SiteConfig,
           Invitation,
@@ -115,6 +122,7 @@ const dbModules = isDbEnabled
       VideoCategoriesModule,
       FormFieldsModule,
       FormSubmissionsModule,
+      BoardsModule,
       SiteConfigModule,
       HeroSlidesModule,
       ContentPagesModule,
