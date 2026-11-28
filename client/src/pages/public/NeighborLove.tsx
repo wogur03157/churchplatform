@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BookOpen, ChevronLeft, Clock, Heart, Send, Sparkles, Users } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
-import PhotoSlider from "@/components/PhotoSlider";
+import ActivityGallery from "@/components/ActivityGallery";
 import { useCategoryPhotos } from "@/lib/categoryPhotos";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { NEIGHBOR_LOVE_SLUGS } from "@/content/subpages";
@@ -13,6 +13,7 @@ const fill = (text: string, title: string) => text.replace("{title}", title);
 export default function NeighborLove() {
   const [neighborSubpageId, setNeighborSubpageId] = useHashSlug(NEIGHBOR_LOVE_SLUGS);
   const neighborPhotos = useCategoryPhotos(neighborItems[neighborSubpageId]?.photoCategory);
+  const hasGallery = Boolean(neighborItems[neighborSubpageId]?.photoCategory);
   return (
     <PublicPageLayout>
         <div className="min-h-screen bg-brand-cream/40 font-sans pb-16">
@@ -161,33 +162,39 @@ export default function NeighborLove() {
                     </div>
                   )}
 
-                  <h3 className={`neighbor-program-heading font-serif font-bold text-brand-brown mb-4 flex items-center gap-2 ${neighborSubpageId===0? 'mt-10':''}`}>
-                    <Heart className="w-5 h-5 text-brand-sage" />
-                    <span>{L.activities}</span>
-                  </h3>
-                  <div className="space-y-4">
-                    {neighborItems[neighborSubpageId].details.map((detailText,dIdx) => {
-                      const [title,desc]=detailText.split(": ");
-                      return (
-                        <div
-                          key={dIdx}
-                          className="p-4 rounded-2xl bg-brand-cream/20 border border-brand-gold/5 flex gap-3 hover:bg-brand-cream/35 transition-colors"
-                        >
-                          <div className="w-6 h-6 shrink-0 rounded-full bg-brand-sage text-white flex items-center justify-center font-bold text-sm mt-0.5">
-                            {dIdx+1}
+                  {/* 사진 분류가 있는 사역(행복한대학)은 사진(왼쪽) | 활동(오른쪽) (ys 디자인) */}
+                  <div className={hasGallery ? "grid grid-cols-1 md:grid-cols-2 gap-8 items-start" : undefined}>
+                    <div className={hasGallery ? "min-w-0 md:col-start-2 md:row-start-1" : undefined}>
+                    <h3 className={`neighbor-program-heading font-serif font-bold text-brand-brown mb-4 flex items-center gap-2 ${neighborSubpageId===0? 'mt-10':''}`}>
+                      <Heart className="w-5 h-5 text-brand-sage" />
+                      <span>{L.activities}</span>
+                    </h3>
+                    <div className="space-y-4">
+                      {neighborItems[neighborSubpageId].details.map((detailText,dIdx) => {
+                        const [title,desc]=detailText.split(": ");
+                        return (
+                          <div
+                            key={dIdx}
+                            className="p-4 rounded-2xl bg-brand-cream/20 border border-brand-gold/5 flex gap-3 hover:bg-brand-cream/35 transition-colors"
+                          >
+                            <div className="w-6 h-6 shrink-0 rounded-full bg-brand-sage text-white flex items-center justify-center font-bold text-sm mt-0.5">
+                              {dIdx+1}
+                            </div>
+                            <div>
+                              <h4 className="text-lg font-medium text-brand-brown mb-1">{title}</h4>
+                              <p className="text-sm md:text-lg text-brand-brown/70 leading-relaxed font-light whitespace-pre-line">{desc}</p>
+                            </div>
                           </div>
-                          <div>
-                            <h4 className="text-lg font-medium text-brand-brown mb-1">{title}</h4>
-                            <p className="text-sm md:text-lg text-brand-brown/70 leading-relaxed font-light whitespace-pre-line">{desc}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
+                    </div>
+                    {hasGallery && (
+                      <div key={neighborSubpageId} className="min-w-0 md:col-start-1 md:row-start-1">
+                        <ActivityGallery photos={neighborPhotos} name={neighborItems[neighborSubpageId].title} />
+                      </div>
+                    )}
                   </div>
-
-                  {neighborPhotos.length ? (
-                    <PhotoSlider photos={neighborPhotos} alt={`${neighborItems[neighborSubpageId].title} 활동`} className="mt-6" />
-                  ) : null}
                 </div>
                 {/* Interactive Application Form for Service/Volunteering */}
                 {neighborSubpageId===1&&(

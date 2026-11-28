@@ -3,7 +3,7 @@ import PublicPageLayout from "@/components/PublicPageLayout";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { DEPARTMENT_SLUGS } from "@/content/subpages";
 import { departmentLabels, departments } from "@/content/departments";
-import PhotoSlider from "@/components/PhotoSlider";
+import ActivityGallery from "@/components/ActivityGallery";
 import { useCategoryPhotos } from "@/lib/categoryPhotos";
 
 export default function Departments() {
@@ -171,40 +171,41 @@ export default function Departments() {
           </div>
 
           {/* Bottom Section: Yearly Activities & Join Guide */}
-          <div className="mt-8 space-y-6">
-            {/* Yearly Activities */}
-            <div className="bg-transparent border-none shadow-none p-0 w-[95%] mx-auto md:bg-white md:p-8 md:rounded-[2rem] md:border md:border-brand-gold/15 md:shadow-sm text-left md:w-full">
-              <h3 className="font-serif text-xl md:text-2xl font-medium text-brand-brown mb-6 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-brand-gold" />
-                <span>{L.calendarHeading}</span>
-              </h3>
-              {/* 사진이 있으면 사진 | 활동 반반, 없으면 활동만 두 줄 */}
-              <div className={photos.length ? "grid grid-cols-1 lg:grid-cols-2 gap-6 items-start" : ""}>
-              {photos.length ? <PhotoSlider photos={photos} alt={`${dept.name} 활동`} className="lg:sticky lg:top-24" /> : null}
-              <div className={`grid grid-cols-1 gap-5 ${photos.length ? "" : "md:grid-cols-2"}`}>
-                {dept.calendar.map((event, eIdx) => (
-                  <div
-                    key={eIdx}
-                    className="p-5 rounded-2xl border border-brand-gold/10 hover:border-brand-sage/30 hover:bg-brand-cream/10 transition-all flex gap-4"
-                  >
-                    <div className={`w-12 h-12 shrink-0 rounded-full bg-brand-sage/10 text-brand-sage flex items-center justify-center text-center font-serif font-extrabold leading-none whitespace-nowrap ${event.month.length > 3 ? "text-xs tracking-tighter" : "text-base"}`}>
-                      {event.month}
-                    </div>
-                    <div className={`space-y-1.5 ${event.desc ? "" : "self-center"}`}>
-                      <h4 className="text-base md:text-lg font-medium text-brand-brown leading-tight">{event.title}</h4>
-                      {event.desc && (
-                        <p className="text-xs md:text-base text-brand-brown/70 font-normal leading-relaxed whitespace-pre-line">{event.desc}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
+          <div className="mt-8 flex flex-col gap-6">
+            {/* 활동 사진(왼쪽) | 연간 활동(오른쪽). 모바일은 활동 → 사진 → 안내 순서 (ys 디자인) */}
+            <div className="contents md:grid md:grid-cols-2 gap-8 md:bg-white md:p-8 md:rounded-[2rem] md:border md:border-brand-gold/15 md:shadow-sm text-left md:w-full">
+              <div key={index} className="order-1 md:order-none min-w-0 w-[95%] mx-auto md:w-full">
+                <ActivityGallery photos={photos} name={dept.name} viewOriginal />
               </div>
+              <div className="min-w-0 w-[95%] mx-auto md:w-full">
+                <h3 className="font-serif text-xl md:text-2xl font-medium text-brand-brown mb-6 flex items-center gap-2">
+                  <Heart className="w-5 h-5 text-brand-gold" />
+                  <span>{L.calendarHeading}</span>
+                </h3>
+                <div className="grid grid-cols-1 gap-5">
+                  {dept.calendar.map((event, eIdx) => (
+                    <div
+                      key={eIdx}
+                      className="p-5 rounded-2xl border border-brand-gold/10 hover:border-brand-sage/30 hover:bg-brand-cream/10 transition-all flex gap-4"
+                    >
+                      <div className={`w-12 h-12 shrink-0 rounded-full bg-brand-sage/10 text-brand-sage flex items-center justify-center text-center font-serif font-extrabold leading-none whitespace-nowrap ${event.month.length > 3 ? "text-xs tracking-tighter" : "text-base"}`}>
+                        {event.month}
+                      </div>
+                      <div className={`space-y-1.5 ${event.desc ? "" : "self-center"}`}>
+                        <h4 className="text-base md:text-lg font-medium text-brand-brown leading-tight">{event.title}</h4>
+                        {event.desc && (
+                          <p className="text-xs md:text-base text-brand-brown/70 font-normal leading-relaxed whitespace-pre-line">{event.desc}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* Join Guide Card */}
             {dept.showWelcome && (
-              <div className="bg-brand-sage/10 p-6 md:p-8 rounded-[2rem] border border-brand-sage/20 text-left relative overflow-hidden">
+              <div className="order-2 md:order-none bg-brand-sage/10 p-6 md:p-8 rounded-[2rem] border border-brand-sage/20 text-left relative overflow-hidden">
                 <div className="absolute -right-12 -bottom-12 w-32 h-32 bg-brand-sage/10 rounded-full blur-2xl"></div>
                 <h3 className="font-serif text-lg md:text-xl font-medium text-brand-brown mb-3">{L.welcomeTitle}</h3>
                 <p className="text-xs md:text-sm text-brand-brown/80 font-light leading-relaxed mb-4">{L.welcomeBody}</p>

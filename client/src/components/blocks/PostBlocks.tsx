@@ -1,5 +1,5 @@
 import type { PostBlock } from "@/lib/posts";
-import PhotoSlider from "@/components/PhotoSlider";
+import ActivityGallery from "@/components/ActivityGallery";
 import { getVideoEmbedUrl } from "@/lib/video-utils";
 
 /**
@@ -32,7 +32,7 @@ export default function PostBlocks({ blocks, alt }: { blocks: PostBlock[]; alt: 
               </div>
             ) : (
               <div key={i} className="my-10">
-                <PhotoSlider photos={block.urls} alt={alt} />
+                <ActivityGallery photos={block.urls} name={alt} heading={null} viewOriginal />
               </div>
             );
           case "youtube": {
