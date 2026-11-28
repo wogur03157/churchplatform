@@ -1,6 +1,7 @@
 import { Instagram, Youtube } from "lucide-react";
 import FontSizePicker from "./FontSizePicker";
 import IconLogo from "./IconLogo";
+import { useChurchInfo } from "@/lib/churchInfo";
 
 /* 네이버 블로그/카페 계열의 'N' 아이콘 */
 function NaverIcon({ className }: { className?: string }) {
@@ -13,6 +14,7 @@ function NaverIcon({ className }: { className?: string }) {
 
 /* 디자인(ys) 푸터. 홈과 세부 페이지에서 같이 씁니다. */
 export default function SiteFooter() {
+  const church = useChurchInfo();
   return (
     <>
     <footer className="py-16 bg-brand-cream border-t border-brand-gold/20">
@@ -25,7 +27,7 @@ export default function SiteFooter() {
             <div className="hidden md:block">
               <IconLogo size={30} />
             </div>
-            <span className="font-serif text-2xl md:text-3xl-compact font-semibold tracking-tight text-brand-brown leading-none mt-[0.1875rem]">영신교회</span>
+            <span className="font-serif text-2xl md:text-3xl-compact font-semibold tracking-tight text-brand-brown leading-none mt-[0.1875rem]">{church.name}</span>
           </div>
           <p className="text-sm md:text-sm text-brand-gold font-medium tracking-wider">하나님을 기쁘시게 사람을 행복하게</p>
         </div>
@@ -34,10 +36,10 @@ export default function SiteFooter() {
         </p>
         <div className="flex justify-center gap-6 mb-12">
           {[
-              { name: "Instagram", href: "https://instagram.com/youngshin_church", icon: <Instagram className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
-              { name: "YouTube", href: "https://www.youtube.com/@youngshin-church", icon: <Youtube className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
-              { name: "네이버 카페", href: "https://cafe.naver.com/youngshinchurch", icon: <NaverIcon className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
-            ].map(s => (
+              { name: "Instagram", href: church.instagramUrl, icon: <Instagram className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
+              { name: "YouTube", href: church.youtubeUrl, icon: <Youtube className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
+              { name: "네이버 카페", href: church.cafeUrl, icon: <NaverIcon className="w-[1.5125rem] h-[1.5125rem] md:w-[1.375rem] md:h-[1.375rem]" /> },
+            ].filter(s => s.href).map(s => (
             <a
               key={s.name}
               href={s.href}

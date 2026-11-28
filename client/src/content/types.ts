@@ -96,10 +96,8 @@ export type SmallChurchContent = {
 /** 오시는 길 */
 export type DirectionsContent = {
   hero: HeroContent;
-  address: string;
-  /** 지도 검색용 주소 (구글 지도 임베드) */
-  mapQuery: string;
-  contact: { title: string; phone: string; body: string };
+  /** 주소·전화번호는 여기 말고 어드민 > 교회 정보 수정(lib/churchInfo) */
+  contact: { title: string; body: string };
   transit: { title: string; items: { icon: "train" | "bus" | "car"; title: string; body: string }[]; tip: string };
   mapTitle: string;
 };

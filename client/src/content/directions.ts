@@ -9,11 +9,8 @@ export const directionsContent: DirectionsContent = {
     titleDesktop: "오시는길",
     description: "지역 주민과 성도님 누구나 편안하게 방문하실 수 있도록 자세히 안내합니다.",
   },
-  address: "서울특별시 양천구 목동로 19길 28",
-  mapQuery: "서울특별시 양천구 목동로 19길 28",
   contact: {
     title: "교회사무실 연락처",
-    phone: "02-2602-8002",
     body: "방문 및 차량 등록, 장소 대여 안내 등 상세 내용은 교회사무실로 연락 주시기 바랍니다.",
   },
   transit: {

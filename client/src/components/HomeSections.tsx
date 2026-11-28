@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useChurchInfo } from "@/lib/churchInfo";
 import type { Video } from "@shared/entities";
 import { toSermon } from "@/pages/public/SermonsPage";
 import { Wind, ArrowRight, Calendar, ChevronDown, ChevronLeft, ChevronRight, Church, Cross, Eye, GraduationCap, Heart, Music, Users, Sparkles, MapPin, MonitorPlay, UserPlus, Leaf, Compass, Clock, Play, X, Search, ArrowUpRight, Check, Copy, Bus, Train, Phone } from "lucide-react";
@@ -99,6 +100,7 @@ export default function HomeSections({
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
+  const church = useChurchInfo();
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 50);
     onScroll();
@@ -106,7 +108,7 @@ export default function HomeSections({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const handleCopyAddress = () => {
-    navigator.clipboard?.writeText("서울특별시 양천구 목동로 19길 28");
+    navigator.clipboard?.writeText(church.address);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -546,7 +548,7 @@ export default function HomeSections({
                       <div className="flex items-start gap-2.5 text-brand-brown/85 text-base md:text-xs lg:text-base font-normal leading-relaxed">
                         <MapPin className="w-4 h-4 md:w-4 md:h-4 lg:w-5 lg:h-5 text-brand-sage shrink-0 mt-1" id="directions-map-icon" />
                         <span className="flex items-center flex-wrap gap-2">
-                          <span>주소 : 서울특별시 양천구 목동로 19길 28</span>
+                          <span>주소 : {church.address}</span>
                           <button
                             onClick={handleCopyAddress}
                             className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md bg-brand-cream hover:bg-brand-sage hover:text-white text-brand-brown/80 transition-all border border-brand-gold/20 active:scale-95 cursor-pointer shrink-0 ml-1"
@@ -569,7 +571,7 @@ export default function HomeSections({
                       </div>
                       <div className="flex items-start gap-2.5 text-brand-brown/85 text-base md:text-xs lg:text-base font-normal leading-relaxed">
                         <Phone className="w-4 h-4 md:w-4 md:h-4 lg:w-5 lg:h-5 text-brand-sage shrink-0 mt-1" id="directions-phone-icon" />
-                        <span>연락처 : 02-2602-8002</span>
+                        <span>연락처 : {church.phone}</span>
                       </div>
                     </div>
                   </div>
@@ -577,7 +579,7 @@ export default function HomeSections({
                   {/* Map */}
                   <div className="worship-map w-full aspect-[4/3] md:flex-1 md:aspect-auto lg:aspect-auto lg:flex-1 lg:min-h-[10rem] bg-gray-100 rounded-[2rem] overflow-hidden border border-brand-gold/10 shadow-inner">
                     <iframe
-                      src="https://maps.google.com/maps?q=%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%96%91%EC%B2%9C%EA%B5%AC%20%EB%AA%A9%EB%8F%99%EB%A1%9C%2019%EA%B8%B8%2028&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent(church.address)}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
                       className="w-full h-full border-0"
                       allowFullScreen
                       loading="lazy"
@@ -589,14 +591,9 @@ export default function HomeSections({
                 </div>
 
                 {/* Right Column: 예배시간 정보 리스트 */}
-                <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-5 lg:grid-cols-1 gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]">
-                  {[
-                    { type: "주일 1부 예배",short: "1부예배",time: "오전 09:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "주일 2부 예배",short: "2부예배",time: "오전 11:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "다음세대 예배",short: "다음세대",time: "오전 11:30",place: "각 교육부실",shortPlace: "각 교육부실" },
-                    { type: "금요 기도집회",short: "금요기도",time: "오후 08:30",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "수요 성경대학",short: "수요성경",time: "오후 07:30",place: "교회 2층 본당",shortPlace: "2층 본당" }
-                  ].map((item,idx) => (
+                <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-[repeat(var(--worship-rows),minmax(0,1fr))] lg:grid-cols-1 gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]" style={{ ["--worship-rows" as string]: church.worshipTimes.length }}>
+                  {/* 예배시간은 어드민 > 교회 정보 수정에서 바꿉니다. 휴대폰은 2x2라 위 4개만 보입니다 */}
+                  {church.worshipTimes.map((item,idx) => (
                     <motion.div
                       key={idx}
                       whileHover={{ scale: 1.02 }}
@@ -605,7 +602,7 @@ export default function HomeSections({
                       onClick={() => navigate("/church/worship")}
                       onKeyDown={(event) => { if (event.key === "Enter") navigate("/church/worship"); }}
                       aria-label={`${item.type} — 예배안내 페이지로 이동`}
-                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-3 sm:px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx===4? 'hidden md:flex':'flex'
+                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-3 sm:px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx>=4? 'hidden md:flex':'flex'
                         } flex-row md:flex-row lg:flex-row md:gap-0 lg:gap-0`}
                       id={`worship-schedule-item-${idx}`}
                     >

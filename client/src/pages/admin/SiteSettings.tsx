@@ -6,7 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import ChurchInfoForm from "./ChurchInfoForm";
 import { Upload, X, Clock, MapPin, UserPlus, Youtube, Globe, Palette, LayoutTemplate } from "lucide-react";
+
+/**
+ * 교회 정보 수정 (예전 "사이트 설정"). 실제 편집은 ChurchInfoForm.
+ * 보관 섹션: 테마 및 디자인 · 레이아웃 크기 · 홈 퀵메뉴 아이콘 · 예전 이름/로고 카드.
+ * 지금 홈페이지 디자인은 코드에서 정하므로 숨겨 둡니다(코드·DB 값은 그대로). 다시 보이려면 true.
+ * 근거: 2026-11-28 사용자 요청
+ */
+const SHOW_ARCHIVED_SECTIONS = false;
 
 type SiteConfig = { id: number; key: string; value: string; description: string };
 
@@ -79,13 +88,15 @@ export default function SiteSettings() {
   };
 
   return (
-    <div className="space-y-8 max-w-2xl pb-20">
+    <div className="space-y-8 max-w-3xl pb-20">
       <div>
-        <h1 className="text-3xl font-bold">사이트 설정</h1>
-        <p className="text-muted-foreground mt-2">홈페이지의 전체적인 디자인과 정보를 관리합니다</p>
+        <h1 className="text-3xl font-bold">교회 정보 수정</h1>
+        <p className="text-muted-foreground mt-2">교회 이름·연락처·주소·예배시간·SNS 링크를 바꾸면 홈페이지에 바로 반영됩니다</p>
       </div>
 
-      {/* 테마 및 디자인 설정 */}
+      {SHOW_ARCHIVED_SECTIONS && (
+      <>
+{/* 테마 및 디자인 설정 */}
       <Card className="elegant-shadow border-primary/10">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -171,7 +182,14 @@ export default function SiteSettings() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
 
+      <ChurchInfoForm />
+
+      {/* 예전 교회 기본 정보(이름·로고): 로고는 지금 디자인에서 안 씀 → 보관 */}
+      {SHOW_ARCHIVED_SECTIONS && (
+      <>
       {/* 교회 기본 정보 */}
       <Card className="elegant-shadow">
         <CardHeader>
@@ -239,8 +257,12 @@ export default function SiteSettings() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
 
-      {/* 레이아웃 크기 설정 */}
+      {SHOW_ARCHIVED_SECTIONS && (
+      <>
+{/* 레이아웃 크기 설정 */}
       <Card className="elegant-shadow border-primary/10">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -300,8 +322,12 @@ export default function SiteSettings() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
 
-      {/* 홈 퀵메뉴 아이콘 */}
+      {SHOW_ARCHIVED_SECTIONS && (
+      <>
+{/* 홈 퀵메뉴 아이콘 */}
       <Card className="elegant-shadow">
         <CardHeader>
           <CardTitle>홈 퀵메뉴 아이콘</CardTitle>
@@ -401,6 +427,8 @@ export default function SiteSettings() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
     </div>
   );
 }

@@ -3,12 +3,18 @@ import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
 import { Bus, Car, Check, Church, ChevronLeft, Copy, MapPin, Train } from "lucide-react";
 import { directionsContent } from "@/content/directions";
+import { useChurchInfo } from "@/lib/churchInfo";
 
 const TRANSIT_ICON = { train: Train, bus: Bus, car: Car } as const;
 const TRANSIT_TONE = ["bg-brand-sage/10 text-brand-sage", "bg-brand-gold/10 text-brand-gold"];
 
 export default function ChurchDirections() {
-  const { hero, address, mapQuery, contact, transit, mapTitle } = directionsContent;
+  const { hero, contact: contactCopy, transit, mapTitle } = directionsContent;
+  // 주소·전화는 어드민 > 교회 정보 수정 값 (없으면 기본값)
+  const church = useChurchInfo();
+  const address = church.address;
+  const mapQuery = church.address;
+  const contact = { ...contactCopy, phone: church.phone };
   const [copied, setCopied] = useState(false);
   const handleCopyAddress = () => {
     navigator.clipboard?.writeText(address);

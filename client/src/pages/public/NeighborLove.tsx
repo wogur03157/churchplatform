@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, ChevronLeft, Clock, Heart, Send, Sparkles, Users 
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ActivityGallery from "@/components/ActivityGallery";
 import { useCategoryPhotos } from "@/lib/categoryPhotos";
+import { useChurchInfo } from "@/lib/churchInfo";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { NEIGHBOR_LOVE_SLUGS } from "@/content/subpages";
 import { neighborLoveItems as neighborItems, neighborLoveLabels as L } from "@/content/neighbor-love";
@@ -14,6 +15,7 @@ export default function NeighborLove() {
   const [neighborSubpageId, setNeighborSubpageId] = useHashSlug(NEIGHBOR_LOVE_SLUGS);
   const neighborPhotos = useCategoryPhotos(neighborItems[neighborSubpageId]?.photoCategory);
   const hasGallery = Boolean(neighborItems[neighborSubpageId]?.photoCategory);
+  const church = useChurchInfo();
   return (
     <PublicPageLayout>
         <div className="min-h-screen bg-brand-cream/40 font-sans pb-16">
@@ -155,7 +157,7 @@ export default function NeighborLove() {
                         {neighborSubpageId===1&&(
                           <div className="flex items-start gap-2">
                             <span className="shrink-0 px-2 py-0.5 rounded bg-brand-sage/10 text-brand-sage font-semibold text-sm tracking-wide">문의</span>
-                            <span className="text-brand-brown/80 leading-snug font-medium text-sm md:text-lg">사무실 : 02-2602-8002</span>
+                            <span className="text-brand-brown/80 leading-snug font-medium text-sm md:text-lg">사무실 : {church.phone}</span>
                           </div>
                         )}
                       </div>

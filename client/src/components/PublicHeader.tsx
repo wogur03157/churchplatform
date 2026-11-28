@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, UserPlus, X } from "lucide-react";
 import FontSizePicker from "./FontSizePicker";
+import { useChurchInfo } from "@/lib/churchInfo";
 import IconLogo from "./IconLogo";
 
 /* 디자인 프로젝트(ys)의 사이트맵과 동일한 메뉴 구조. 하위 항목은 페이지 안의 인덱스(#n)로 이동합니다. */
@@ -86,6 +87,7 @@ type PublicHeaderProps = {
 };
 
 export default function PublicHeader({ transparent = false }: PublicHeaderProps = {}) {
+  const church = useChurchInfo();
   const [location, navigate] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSitemapOpen, setIsSitemapOpen] = useState(false);
@@ -149,7 +151,7 @@ export default function PublicHeader({ transparent = false }: PublicHeaderProps 
                   isSolid ? "text-brand-brown" : "text-brand-gold"
                 }`}
               >
-                영신교회
+                {church.name}
               </span>
               <span
                 className={`header-tagline hidden sm:inline-block md:hidden lg:inline-block text-sm font-medium tracking-tight whitespace-nowrap transition-colors duration-300 ${
