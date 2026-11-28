@@ -132,24 +132,26 @@ export default function HomeSections({
     { title: "새가족안내", desc: "영신교회의 새가족이 되신 것을 환영합니다.", icon: <UserPlus className="w-12 h-12" />, color: "text-brand-gold", bgClass: "bg-brand-cream/80 hover:bg-brand-brown/20", href: "/community/new-member" },
     { title: "온라인예배", desc: "언제 어디서나 함께 드리는 온라인 예배입니다.", icon: <MonitorPlay className="w-12 h-12" />, color: "text-brand-brown", bgClass: "bg-brand-brown/5 hover:bg-brand-brown/20", href: "/sermons/sunday" },
   ];
-  const coreValues=[
+  const coreValues: { title: string; intro?: string; desc: string; icon: React.ReactNode; image: string; alt: string }[]=[
     {
       title: "행복한대학",
-      desc: "배움과 웃음이 가득한 시니어들을 위한 선교 공동체입니다. 영신교회 성도 포함 지역 주민 65세 이상 어르신들을 위해 다채로운 활동 및 프로그램들이 진행됩니다.",
+      desc: "영신교회 성도 포함 지역 주민 65세 이상 어르신들을 위해 다채로운 활동 및 프로그램들이 진행됩니다.",
       icon: <GraduationCap className="w-6 h-6" />,
       image: "/images/mission_03.png",
       alt: "8명의 아시안 남녀 노인들이 테이블에 마주 앉아 다정하게 손을 맞잡고, 따스한 온기의 주황빛 햇살 아래 깊은 미소와 정감 가득한 이야기꽃을 피우며 차를 즐기는 일상 속 행복한 동양 시니어 공동체의 모습"
     },
     {
       title: "영신아카데미",
-      desc: "음악과 평생교육, 원데이 클래스로 재능을 나누며 함께 성장합니다. 지역주민과 성도를 위해 다양한 아카데미를 열어 교회와 지역 사회를 연결합니다.",
+      intro: "음악과 평생교육, 원데이 클래스로 재능을 나누며 함께 성장합니다.",
+      desc: "지역주민과 성도를 위해 다양한 아카데미를 열어 교회와 지역 사회를 연결합니다.",
       icon: <Music className="w-6 h-6" />,
       image: "/images/mission_02.png",
       alt: "Violin, instruments and sheets of music representing the academy"
     },
     {
       title: "사랑나눔박스",
-      desc: "영신교회가 동행하는 사랑나눔은 한사람을 찾아갑니다. 신정4동 주민센터와 연계하여 독거 어르신과 1인 청년세대를 섬깁니다.",
+      intro: "영신교회가 동행하는 사랑나눔은 한사람을 찾아갑니다.",
+      desc: "신정4동 주민센터와 연계하여 독거 어르신과 1인 청년세대를 섬깁니다.",
       icon: <Heart className="w-6 h-6" />,
       image: "/images/mission_01.png",
       alt: "Volunteering donation box and sharing with the local community"
@@ -250,11 +252,11 @@ export default function HomeSections({
                 </h2>
               </motion.div>
 
-              <div className="grid gap-6 md:grid-cols-2 md:gap-10 md:items-stretch md:h-[25rem]">
-                <motion.div {...fadeIn} className="relative h-[13.75rem] md:h-[26.25rem]">
+              <div className="grid grid-cols-1 gap-6 md:min-h-[26.25rem] md:grid-cols-2 md:items-stretch md:gap-10">
+                <motion.div {...fadeIn} className="relative h-[13.75rem] md:h-auto">
                   <div className="absolute -top-10 -left-10 w-40 h-40 bg-brand-sage/10 rounded-full blur-3xl"></div>
                   <div
-                    className="relative z-10 rounded-[2rem] overflow-hidden shadow-2xl h-full w-full group hover:shadow-brand-sage/20 hover:shadow-2xl transition-all duration-300 cursor-pointer"
+                    className="absolute inset-0 z-10 rounded-[2rem] overflow-hidden shadow-2xl group hover:shadow-brand-sage/20 hover:shadow-2xl transition-all duration-300 cursor-pointer"
                     onClick={() => navigate(coreValueRoutes[activeCoreValue])}
                     role="button"
                     tabIndex={0}
@@ -307,33 +309,34 @@ export default function HomeSections({
                     </div>
                   </div>
                 </motion.div>
-                <motion.div {...fadeIn} transition={{ delay: 0.1 }} className="flex flex-col justify-center h-full">
-                  <div className="grid grid-cols-1 grid-rows-3 gap-3 h-full">
-                    {coreValues.map((item,idx) => {
-                      const isActive=activeCoreValue===idx;
-                      return (
-                        <button
-                          key={item.title}
-                          onClick={() => {
-                            setActiveCoreValue(idx);
-                          }}
-                          className={`flex h-full items-center justify-between gap-4 py-4 px-5 text-left rounded-3xl transition-all duration-300 border ${isActive
-                              ? "bg-brand-sage border-brand-sage text-white shadow-lg scale-[1.02]"
-                              :"bg-white border-transparent hover:border-brand-gold/30 shadow-sm hover:shadow-md text-brand-brown hover:scale-[1.01]"
-                            } cursor-pointer outline-none`}
-                          id={`core-value-btn-${idx}`}
-                        >
-                          <div className={isActive? "text-white":"text-brand-sage"}>
-                            {item.icon}
-                          </div>
-                          <div className="core-value-copy flex-1 min-w-0">
-                            <h4 className={`font-serif text-lg md:text-2xl mb-1 ${isActive? "text-white":"text-brand-brown"}`}>{item.title}</h4>
-                            <p className={`text-xs md:text-base leading-relaxed ${isActive? "text-white/80":"text-brand-brown/70"}`}>{item.desc}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                <motion.div {...fadeIn} transition={{ delay: 0.1 }} className="grid grid-cols-1 grid-rows-3 gap-3">
+                  {coreValues.map((item,idx) => {
+                    const isActive=activeCoreValue===idx;
+                    return (
+                      <button
+                        key={item.title}
+                        onClick={() => {
+                          setActiveCoreValue(idx);
+                        }}
+                        className={`flex items-center justify-between gap-4 py-4 px-5 text-left rounded-3xl transition duration-300 border ${isActive
+                            ? "bg-brand-sage border-brand-sage text-white shadow-lg"
+                            :"bg-white border-transparent hover:border-brand-gold/30 shadow-sm hover:shadow-md text-brand-brown"
+                          } cursor-pointer outline-none`}
+                        id={`core-value-btn-${idx}`}
+                      >
+                        <div className={isActive? "text-white":"text-brand-sage"}>
+                          {item.icon}
+                        </div>
+                        <div className="core-value-copy flex-1 min-w-0">
+                          <h4 className={`font-serif text-base md:text-xl mb-1 ${isActive? "text-white":"text-brand-brown"}`}>{item.title}</h4>
+                          <p className={`text-xs md:text-base leading-relaxed max-md:break-keep ${isActive? "text-white/80":"text-brand-brown/70"}`}>
+                            {item.intro && <span className="hidden md:inline">{item.intro}{' '}</span>}
+                            {item.desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </motion.div>
               </div>
             </div>
@@ -588,11 +591,11 @@ export default function HomeSections({
                 {/* Right Column: 예배시간 정보 리스트 */}
                 <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-5 lg:grid-cols-1 gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]">
                   {[
-                    { type: "주일 1부 예배",short: "1부예배",time: "09:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "주일 2부 예배",short: "2부예배",time: "11:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "다음세대 예배",short: "다음세대",time: "11:30",place: "각 교육부실",shortPlace: "각 교육부실" },
-                    { type: "금요 기도집회",short: "금요기도",time: "20:30",place: "교회 2층 본당",shortPlace: "2층 본당" },
-                    { type: "수요 성경대학",short: "수요 성경대학",time: "19:30",place: "교회 2층 본당",shortPlace: "2층 본당" }
+                    { type: "주일 1부 예배",short: "1부예배",time: "오전 09:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "주일 2부 예배",short: "2부예배",time: "오전 11:20",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "다음세대 예배",short: "다음세대",time: "오전 11:30",place: "각 교육부실",shortPlace: "각 교육부실" },
+                    { type: "금요 기도집회",short: "금요기도",time: "오후 08:30",place: "교회 2층 본당",shortPlace: "2층 본당" },
+                    { type: "수요 성경대학",short: "수요성경",time: "오후 07:30",place: "교회 2층 본당",shortPlace: "2층 본당" }
                   ].map((item,idx) => (
                     <motion.div
                       key={idx}
@@ -602,44 +605,44 @@ export default function HomeSections({
                       onClick={() => navigate("/church/worship")}
                       onKeyDown={(event) => { if (event.key === "Enter") navigate("/church/worship"); }}
                       aria-label={`${item.type} — 예배안내 페이지로 이동`}
-                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx===4? 'hidden md:flex':'flex'
+                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-3 sm:px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx===4? 'hidden md:flex':'flex'
                         } flex-row md:flex-row lg:flex-row md:gap-0 lg:gap-0`}
                       id={`worship-schedule-item-${idx}`}
                     >
                       {/* PC Version Layout (Hidden on Mobile) */}
-                      <div className="hidden md:flex flex-row items-center justify-between text-left gap-4 w-full">
+                      <div className="hidden md:flex flex-row items-center justify-between text-left gap-2 lg:gap-4 w-full">
                         {/* Left: Worship Type */}
-                        <div className="worship-schedule-title text-brand-gold/60 text-lg md:text-lg xl:text-xl min-[1400px]:text-xl lg:text-xl uppercase tracking-widest font-semibold leading-none whitespace-nowrap">
-                          <span className="hidden lg:inline">{item.type}</span>
-                          <span className="lg:hidden">{item.short}</span>
+                        <div className="worship-schedule-title text-brand-gold/60 text-lg md:text-base xl:text-xl min-[1400px]:text-xl lg:text-xl uppercase md:tracking-wide lg:tracking-widest font-semibold leading-none whitespace-nowrap">
+                          <span className="hidden xl:inline">{item.type}</span>
+                          <span className="xl:hidden">{item.short}</span>
                         </div>
                         {/* Right: Place & Time side by side */}
-                        <div className="flex flex-row items-center gap-4 whitespace-nowrap">
+                        <div className="flex flex-row items-center gap-2 lg:gap-4 whitespace-nowrap">
                           {/* Place */}
                           <div className="flex text-white/40 items-center gap-1 text-sm leading-none">
-                            <MapPin className="w-3.5 h-3.5 text-brand-gold/40 shrink-0" />
+                            <MapPin className="hidden lg:block w-3.5 h-3.5 text-brand-gold/40 shrink-0" />
                             <span>
-                              <span className="hidden lg:inline">{item.place}</span>
-                              <span className="lg:hidden">{item.shortPlace}</span>
+                              <span className="hidden xl:inline">{item.place}</span>
+                              <span className="xl:hidden">{item.shortPlace}</span>
                             </span>
                           </div>
                           {/* Time */}
                           <div className="text-xl md:text-lg xl:text-lg min-[1400px]:text-2xl lg:text-2xl font-mono tracking-tight text-brand-gold font-light leading-none">
-                            {item.time}
+                            <WorshipTime time={item.time} />
                           </div>
                         </div>
                       </div>
 
                       {/* Mobile Version Layout (Hidden on PC) */}
-                      <div className="flex md:hidden items-center justify-between w-full h-full gap-2">
+                      <div className="flex md:hidden items-center justify-between w-full h-full gap-1 sm:gap-2">
                         <div className="text-left">
-                          <div className="text-brand-gold/60 text-base sm:text-lg uppercase tracking-widest font-semibold leading-none">
+                          <div className="text-brand-gold/60 text-[0.9375rem] sm:text-lg uppercase tracking-normal sm:tracking-widest font-semibold leading-none whitespace-nowrap">
                             {item.short}
                           </div>
                         </div>
                         <div className="text-right flex items-center shrink-0">
-                          <div className="text-base sm:text-xl font-mono tracking-tight text-brand-gold font-light leading-none">
-                            {item.time}
+                          <div className="text-base sm:text-xl font-mono tracking-tight text-brand-gold font-light leading-none whitespace-nowrap">
+                            <WorshipTime time={item.time} />
                           </div>
                         </div>
                       </div>
@@ -650,6 +653,17 @@ export default function HomeSections({
             </div>
           </section>
 
+    </>
+  );
+}
+
+/** "오전 09:20" → 오전·오후는 조금 작게, 시각은 그대로 (12시간제 표기, 2026-11-28 사용자 요청) */
+function WorshipTime({ time }: { time: string }) {
+  const [period, clock] = time.includes(" ") ? time.split(" ") : ["", time];
+  return (
+    <>
+      {period && <span className="font-sans text-[0.7em] mr-0.5 sm:mr-1 opacity-80">{period}</span>}
+      {clock}
     </>
   );
 }
