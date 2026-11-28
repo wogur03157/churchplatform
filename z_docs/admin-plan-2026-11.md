@@ -442,7 +442,7 @@
 
 ### 배포 전 (운영 DB)
 1. [ ] 전체 백업: `mysqldump <DB이름> > backup_before_admin_2026-11.sql` → **파일 크기 확인**
-2. [ ] `form_fields.sql` (문의목적 라벨·선택지) — 피드백 3단계 ③
+2. [ ] `form_fields.sql` (문의목적 라벨·선택지 + 체크박스로 변경) — 피드백 3단계 ③, 2026-11-28 ys 디자인(새가족 문의신청 폼)
 3. [ ] `admin_phase1_media.sql` (미디어 카테고리 분리, 예전 테이블 `_legacy_` 보관) — 1단계
 4. [ ] `admin_phase2.sql` (폼 종류 `form_types`, 팝업 `formType` 칸, 게시판 `boards`/`posts`/`post_media`, 미디어 카테고리 종류 `mediaType`) — 2단계
 5. [ ] `admin_phase3.sql` (교회 관리자 권한 `role`, ③ 첫 소유자 지정 — 이메일 바꿔서 실행) — 3단계

@@ -183,7 +183,7 @@ export type Department = {
 export type NewMemberStep = {
   title: string;
   body: string;
-  meta: string;
+  meta?: string;
   image?: string;
 };
 
@@ -228,6 +228,5 @@ export type NewMemberContent = {
     pendingLabel: string;
     successTitle: string;
     successBody: string;
-    successNote: string;
   };
 };

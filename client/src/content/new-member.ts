@@ -1,6 +1,6 @@
 import type { NewMemberContent } from "./types";
 
-/** 새가족 안내. 하단 등록 폼의 입력 항목은 여기가 아니라 DB에서 옵니다. */
+/** 새가족 안내. 첫방문 가이드 옆 문의신청 폼의 입력 항목은 여기가 아니라 DB(폼 설정 new-member)에서 옵니다. */
 export const newMemberContent: NewMemberContent = {
   hero: {
     image: "/images/light.png",
@@ -17,10 +17,10 @@ export const newMemberContent: NewMemberContent = {
     title: "첫방문 가이드",
     description: ["낯설지 않도록, 도착부터 예배 후 교제까지", "차근차근 안내해 드립니다."],
     steps: [
-      { title: "교회 도착", body: "주일예배 시작 전, 2층 본당으로 올라오세요.", meta: "서울 양천구 목동로19길 28" },
-      { title: "환영 안내", body: "본당 앞에서 새가족팀이 인사드리며 자리를 안내합니다.", meta: "부담 없는 간단한 안내" },
-      { title: "예배 참여", body: "함께 예배에 참여하시면 됩니다.", meta: "1부 09:20 · 2부 11:20" },
-      { title: "함께 교제", body: "예배 후 새가족팀의 안내에 따라 교회 안내를 받고, 이야기를 나눕니다.", meta: "등록은 천천히 결정하세요" },
+      { title: "교회 도착", body: "주일예배 시작 전, 2층 본당으로 올라오세요." },
+      { title: "환영 안내", body: "본당 앞에서 새가족팀이 인사드리며 자리를 안내합니다." },
+      { title: "예배 참여", body: "함께 예배에 참여하시면 됩니다." },
+      { title: "함께 교제", body: "예배 후 새가족팀의 안내에 따라 교회 안내를 받고, 이야기를 나눕니다." },
     ],
   },
   registration: {
@@ -86,13 +86,12 @@ export const newMemberContent: NewMemberContent = {
     ],
   },
   form: {
-    eyebrow: "INQUIRY",
-    title: "문의 신청",
+    eyebrow: "STEP 5",
+    title: "문의신청",
     description: "아래 내용을 작성해 주시면 담당 사역자가 연락드립니다.",
     submitLabel: "신청하기",
     pendingLabel: "제출 중...",
     successTitle: "문의 신청이 완료되었습니다!",
     successBody: "담당 사역자가 곧 연락드리겠습니다.",
-    successNote: "영신교회에 오신 것을 진심으로 환영합니다.",
   },
 };

@@ -1,15 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
-import { ArrowRight, CheckCircle, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
+import FormCard from "@/components/forms/FormCard";
 import { newMemberContent } from "@/content/new-member";
 
 const fadeIn = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.8, ease: "easeOut" as const } };
@@ -42,53 +35,6 @@ export default function NewMember() {
   useEffect(() => {
     setBookSlideIndex((previous) => Math.min(previous, maxBookSlideIndex));
   }, [maxBookSlideIndex]);
-  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const formRef = useRef<HTMLElement>(null);
-
-  const { data: fields } = useQuery({
-    queryKey: ["form-fields", "new-member"],
-    queryFn: () => api.get<any[]>("/form-fields?activeOnly=true&formType=new-member"),
-  });
-
-  const submitMutation = useMutation({
-    mutationFn: (fieldData: Record<string, string>) =>
-      api.post("/form-submissions", { formType: "new-member", fieldData }),
-    onSuccess: () => setSubmitted(true),
-    onError: () => toast.error("제출 중 오류가 발생했습니다. 다시 시도해 주세요."),
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    for (const f of fields ?? []) {
-      if (f.required && !fieldValues[f.label]?.trim()) {
-        toast.error(`${f.label}을(를) 입력해주세요`);
-        return;
-      }
-    }
-    submitMutation.mutate(fieldValues);
-  };
-
-  const setValue = (label: string, value: string) =>
-    setFieldValues((prev) => ({ ...prev, [label]: value }));
-
-  if (submitted) {
-    return (
-      <PublicPageLayout variant="copy">
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <div className="text-center py-20 px-6">
-            <div className="w-20 h-20 rounded-full bg-brand-sage/15 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="h-10 w-10 text-brand-sage" />
-            </div>
-            <h2 className="font-serif text-3xl font-bold text-brand-brown mb-3">{form.successTitle}</h2>
-            <p className="text-brand-brown/60 text-lg">{form.successBody}</p>
-            <p className="text-brand-brown/50 mt-1">{form.successNote}</p>
-          </div>
-        </div>
-      </PublicPageLayout>
-    );
-  }
-
   return (
     <PublicPageLayout variant="copy">
       <div className="min-h-screen bg-brand-cream font-sans pb-20">
@@ -138,51 +84,6 @@ export default function NewMember() {
           </div>
         </header>
 
-        <section ref={formRef} id="registration-form" className="py-20 md:py-28 px-6 bg-white scroll-mt-16">
-          <div className="max-w-xl mx-auto">
-            <motion.div {...fadeIn} className="text-center mb-10">
-              <span className="text-brand-sage text-sm font-bold tracking-[0.18em]">{form.eyebrow}</span>
-              <h2 className="font-serif text-3xl font-normal text-brand-brown mt-3 mb-3">{form.title}</h2>
-              <p className="text-brand-brown/55 text-sm leading-relaxed">{form.description}</p>
-            </motion.div>
-
-            <form onSubmit={handleSubmit} className="space-y-5 p-8 rounded-[2rem] bg-brand-cream/40 border border-brand-gold/20">
-              {(fields ?? []).map((field: any) => (
-                <div key={field.id}>
-                  <Label htmlFor={`field-${field.id}`} className="text-brand-brown/80 font-medium text-sm">
-                    {field.label}
-                    {field.required && <span className="text-red-400 ml-1">*</span>}
-                  </Label>
-                  {field.fieldType === "text" && (
-                    <Input id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
-                  )}
-                  {field.fieldType === "number" && (
-                    <Input id={`field-${field.id}`} type="tel" placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" />
-                  )}
-                  {field.fieldType === "dropdown" && (
-                    <Select value={fieldValues[field.label] ?? ""} onValueChange={(v) => setValue(field.label, v)}>
-                      <SelectTrigger id={`field-${field.id}`} className="mt-1.5">
-                        <SelectValue placeholder={field.placeholder} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(field.options ?? []).map((opt: string) => (
-                          <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {field.fieldType === "textarea" && (
-                    <Textarea id={`field-${field.id}`} placeholder={field.placeholder} value={fieldValues[field.label] ?? ""} onChange={(e) => setValue(field.label, e.target.value)} className="mt-1.5" rows={3} />
-                  )}
-                </div>
-              ))}
-              <Button type="submit" className="w-full mt-2 bg-brand-brown hover:bg-brand-sage text-brand-cream rounded-full py-3 text-base font-semibold transition-colors" disabled={submitMutation.isPending}>
-                {submitMutation.isPending ? form.pendingLabel : form.submitLabel}
-              </Button>
-            </form>
-          </div>
-        </section>
-
         <section id="first-visit-guide" className="py-20 md:py-28 px-6 bg-[#F4F0E7] scroll-mt-24" aria-labelledby="first-visit-title">
           <div className="max-w-[var(--content-max)] mx-auto">
             <motion.div {...fadeIn} className="text-center max-w-2xl mx-auto mb-14">
@@ -193,16 +94,18 @@ export default function NewMember() {
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {firstVisit.steps.map((step, index) => (
-                <motion.article key={step.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }} className="text-left bg-white rounded-[2rem] p-5 md:p-6 border border-brand-gold/15 shadow-sm">
-                  <div>
+            {/* 첫방문 4단계(2x2) | 문의신청 폼 (ys 디자인) */}
+            <div className="grid items-stretch gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                {firstVisit.steps.map((step, index) => (
+                  <motion.article key={step.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }} className="rounded-[2rem] border border-brand-gold/15 bg-white p-4 text-left shadow-sm sm:p-5">
                     <span className="text-xs font-bold text-brand-sage tracking-[0.15em]">STEP {index + 1}</span>
-                    <h3 className="first-visit-step-title font-serif text-xl font-bold text-brand-brown mt-1 mb-2 md:mt-2 md:mb-3">{step.title}</h3>
-                    <p className="first-visit-step-description text-base text-brand-brown/65 leading-relaxed min-h-0 md:min-h-[4.125rem]">{step.body}</p>
-                  </div>
-                </motion.article>
-              ))}
+                    <h3 className="first-visit-step-title mt-1 mb-2 font-serif text-xl font-bold text-brand-brown">{step.title}</h3>
+                    <p className="first-visit-step-description text-base text-brand-brown/65 leading-relaxed">{step.body}</p>
+                  </motion.article>
+                ))}
+              </div>
+              <FormCard formType="new-member" copy={form} />
             </div>
           </div>
         </section>
