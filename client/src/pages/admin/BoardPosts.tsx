@@ -9,6 +9,7 @@ import {
   ArrowUp,
   ImagePlus,
   Plus,
+  Settings,
   Quote,
   Trash2,
   Type,
@@ -23,10 +24,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import BoardCategoryDialog from "./BoardCategoryDialog";
 
 /**
  * 게시판 관리 (교회소식 = 보드형, 사역갤러리 = 블록형)
  * 근거: 2차 결정 Q11, 3차 결정 5-7 · 피드백 체크리스트 ④ 교회소식 실제 이미지, ⑤ 사역갤러리 업로드
+ * 2026-11-28 사역갤러리 어드민 피드백: 하단 버튼(임시저장 좌 / 취소·저장 우), 공개 상태 드롭다운 삭제,
+ * 목록은 카테고리 드롭다운 필터, 글 작성의 카테고리 옆 톱니바퀴 → 카테고리 관리 모달
  */
 
 type Draft = {
@@ -208,18 +213,24 @@ function PostEditor({
   setDraft,
   onCancel,
   onSaved,
+  postCounts,
+  onCategoriesSaved,
 }: {
   board: BoardRow;
   draft: Draft;
   setDraft: (d: Draft) => void;
   onCancel: () => void;
   onSaved: () => void;
+  postCounts: Record<string, number>;
+  onCategoriesSaved: () => void;
 }) {
   const isGallery = board.type === "gallery";
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
+  const [categoryOpen, setCategoryOpen] = useState(false);
 
+  // 저장 = 발행(홈페이지에 보임), 임시저장 = 홈페이지에 안 보임
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: (status: Draft["status"]) => {
       const payload = {
         boardKey: board.key,
         category: draft.category || null,
@@ -229,29 +240,38 @@ function PostEditor({
         images: isGallery ? [] : draft.images,
         blocks: isGallery ? draft.blocks : null,
         postDate: draft.postDate,
-        status: draft.status,
+        status,
       };
       return draft.id ? api.patch(`/posts/${draft.id}`, payload) : api.post("/posts", payload);
     },
-    onSuccess: () => {
-      toast.success("저장되었습니다");
+    onSuccess: (_, status) => {
+      toast.success(status === "published" ? "저장했습니다. 홈페이지에 보입니다." : "임시저장했습니다. 홈페이지에는 보이지 않습니다.");
       onSaved();
     },
     onError: (e: any) => toast.error(e?.message ?? "저장하지 못했습니다"),
   });
 
-  const validate = () => {
+  const validate = (status: Draft["status"]) => {
     if (!draft.title.trim()) return "제목을 입력해 주세요";
-    if (!isGallery && draft.images.length === 0) return "이미지를 1장 이상 올려 주세요";
+    if (status === "published" && !isGallery && draft.images.length === 0) return "이미지를 1장 이상 올려 주세요";
     return null;
+  };
+  const submit = (status: Draft["status"]) => {
+    const err = validate(status);
+    if (err) return toast.error(err);
+    save.mutate(status);
   };
 
   return (
     <Card>
       <CardContent className="pt-6 space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold">{draft.id ? "글 수정" : "새 글"}</h2>
-          <Button variant="ghost" size="sm" onClick={onCancel}>목록으로</Button>
+          {draft.id && (
+            <Badge variant={draft.status === "published" ? "default" : "secondary"} className="text-xs">
+              {draft.status === "published" ? "발행 중" : "임시저장 글"}
+            </Badge>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -264,30 +284,42 @@ function PostEditor({
             <Input className="mt-1" type="date" value={draft.postDate} onChange={(e) => set("postDate", e.target.value)} />
           </div>
           <div>
-            <Label>분류</Label>
-            <select
-              className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
-              value={draft.category}
-              onChange={(e) => set("category", e.target.value)}
-            >
-              <option value="">선택 안 함</option>
-              {(board.categories ?? []).map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <Label>공개 상태</Label>
-            <select
-              className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
-              value={draft.status}
-              onChange={(e) => set("status", e.target.value as Draft["status"])}
-            >
-              <option value="draft">임시저장 (홈페이지에 안 보임)</option>
-              <option value="published">발행</option>
-            </select>
+            <Label htmlFor="post-category">카테고리</Label>
+            <div className="mt-1 flex gap-1.5">
+              <select
+                id="post-category"
+                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+                value={draft.category}
+                onChange={(e) => set("category", e.target.value)}
+              >
+                <option value="">선택 안 함</option>
+                {(board.categories ?? []).map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0" aria-label="카테고리 관리" onClick={() => setCategoryOpen(true)}>
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>카테고리 관리</TooltipContent>
+              </Tooltip>
+            </div>
           </div>
         </div>
+        <BoardCategoryDialog
+          board={board}
+          open={categoryOpen}
+          onOpenChange={setCategoryOpen}
+          postCounts={postCounts}
+          onSaved={({ renames, removed }) => {
+            // 작성 중인 글의 카테고리도 따라가게
+            if (renames[draft.category]) set("category", renames[draft.category]);
+            else if (removed.includes(draft.category)) set("category", "");
+            onCategoriesSaved();
+          }}
+        />
 
         {isGallery ? (
           <>
@@ -327,18 +359,16 @@ function PostEditor({
           </>
         )}
 
-        <div className="flex gap-2 pt-2 border-t">
-          <Button
-            disabled={save.isPending}
-            onClick={() => {
-              const err = validate();
-              if (err) return toast.error(err);
-              save.mutate();
-            }}
-          >
-            {save.isPending ? "저장 중…" : "저장"}
+        <div className="flex items-center gap-2 pt-4 border-t">
+          <Button variant="outline" disabled={save.isPending} onClick={() => submit("draft")} title="홈페이지에 보이지 않게 저장합니다">
+            {save.isPending && save.variables === "draft" ? "저장 중…" : "임시저장"}
           </Button>
-          <Button variant="outline" onClick={onCancel}>취소</Button>
+          <div className="ml-auto flex gap-2">
+            <Button variant="outline" onClick={onCancel}>취소</Button>
+            <Button disabled={save.isPending} onClick={() => submit("published")} title="홈페이지에 보이게 저장합니다">
+              {save.isPending && save.variables === "published" ? "저장 중…" : "저장"}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -350,16 +380,15 @@ export default function AdminBoardPosts() {
   const { key = "notice" } = useParams<{ key: string }>();
   const qc = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [categoryText, setCategoryText] = useState("");
+  const [filter, setFilter] = useState("");
 
-  useEffect(() => setDraft(null), [key]);
+  useEffect(() => { setDraft(null); setFilter(""); }, [key]);
 
   const { data: boards = [] } = useQuery({
     queryKey: ["boards"],
     queryFn: () => api.get<BoardRow[]>("/boards"),
   });
   const board = boards.find((b) => b.key === key);
-  useEffect(() => setCategoryText((board?.categories ?? []).join(", ")), [board?.id, board?.categories]);
 
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ["posts", "admin", key],
@@ -376,12 +405,12 @@ export default function AdminBoardPosts() {
     onSuccess: () => { invalidate(); toast.success("삭제되었습니다"); },
     onError: () => toast.error("삭제하지 못했습니다"),
   });
-  const saveCategories = useMutation({
-    mutationFn: () =>
-      api.patch(`/boards/${board!.id}`, { categories: categoryText.split(",").map((s) => s.trim()).filter(Boolean) }),
-    onSuccess: () => { invalidate(); toast.success("분류를 저장했습니다"); },
-    onError: () => toast.error("저장하지 못했습니다"),
-  });
+  const postCounts = posts.reduce<Record<string, number>>((acc, p) => {
+    if (p.category) acc[p.category] = (acc[p.category] ?? 0) + 1;
+    return acc;
+  }, {});
+  const visiblePosts =
+    filter === "" ? posts : filter === "__none__" ? posts.filter((p) => !p.category) : posts.filter((p) => p.category === filter);
 
   if (!board) {
     return <div className="text-muted-foreground">게시판을 불러오는 중입니다…</div>;
@@ -433,26 +462,40 @@ export default function AdminBoardPosts() {
           setDraft={setDraft}
           onCancel={() => setDraft(null)}
           onSaved={() => { invalidate(); setDraft(null); }}
+          postCounts={postCounts}
+          onCategoriesSaved={invalidate}
         />
       ) : (
         <>
-          <Card>
-            <CardContent className="py-4 flex flex-wrap items-end gap-3">
-              <div className="flex-1 min-w-[240px]">
-                <Label className="text-xs text-muted-foreground">분류 (쉼표로 구분 · 홈페이지 필터 탭)</Label>
-                <Input className="mt-1" value={categoryText} onChange={(e) => setCategoryText(e.target.value)} />
-              </div>
-              <Button variant="outline" disabled={saveCategories.isPending} onClick={() => saveCategories.mutate()}>분류 저장</Button>
-            </CardContent>
-          </Card>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="post-filter" className="text-sm text-muted-foreground shrink-0">카테고리</Label>
+            <select
+              id="post-filter"
+              className="h-9 min-w-[160px] rounded-md border border-input bg-background px-3 text-sm"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">전체 ({posts.length})</option>
+              {(board.categories ?? []).map((c) => (
+                <option key={c} value={c}>{c} ({postCounts[c] ?? 0})</option>
+              ))}
+              {posts.some((p) => !p.category) && (
+                <option value="__none__">분류 없음 ({posts.filter((p) => !p.category).length})</option>
+              )}
+            </select>
+          </div>
 
           {isLoading ? (
             <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className="h-20 rounded-lg bg-muted animate-pulse" />)}</div>
-          ) : posts.length === 0 ? (
-            <Card><CardContent className="py-14 text-center text-muted-foreground">아직 글이 없습니다.</CardContent></Card>
+          ) : visiblePosts.length === 0 ? (
+            <Card>
+              <CardContent className="py-14 text-center text-muted-foreground">
+                {posts.length === 0 ? "아직 글이 없습니다." : "이 카테고리에는 글이 없습니다."}
+              </CardContent>
+            </Card>
           ) : (
             <div className="space-y-2">
-              {posts.map((p) => (
+              {visiblePosts.map((p) => (
                 <Card key={p.id}>
                   <CardContent className="py-3 px-4 flex items-center gap-4">
                     {p.thumbnailUrl ? (

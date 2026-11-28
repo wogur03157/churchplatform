@@ -36,7 +36,7 @@ export class BoardsController {
   getAny(@Param("id", ParseIntPipe) id: number) { return this.service.getPost(id, false); }
 
   @Patch("boards/:id") @UseGuards(AdminGuard)
-  updateBoard(@Param("id", ParseIntPipe) id: number, @Body() body: { name?: string; categories?: string[] }) {
+  updateBoard(@Param("id", ParseIntPipe) id: number, @Body() body: { name?: string; categories?: string[]; renames?: { from: string; to: string }[] }) {
     return this.service.updateBoard(id, body);
   }
 

@@ -8,14 +8,16 @@ import { ChevronLeft, ChevronRight, ImageIcon, X, ZoomIn } from "lucide-react";
  * - viewOriginal: 사진을 누르면 원본 비율로 크게 보기(dialog)
  * - 사진이 없거나 불러오지 못하면 "활동 사진 준비 중" 안내
  * - heading: 위 제목(기본 "함께하는 모습"), null이면 제목 없이 사진만
+ * - frameClassName: 사진 칸 비율(기본 4:3). 게시글은 대표·단일 이미지와 같은 비율을 넘깁니다
  * 사진 목록(url)은 DB에서 옵니다. 대상(부서 등)이 바뀌면 부모에서 key로 초기화하세요.
  */
-export default function ActivityGallery({ photos, name, viewOriginal, heading = "함께하는 모습" }: {
+export default function ActivityGallery({ photos, name, viewOriginal, heading = "함께하는 모습", frameClassName = "aspect-[4/3]" }: {
   photos: string[];
   /** 사진 설명·안내 문구에 쓰는 이름 (예: 유아부, 게시글 제목) */
   name: string;
   viewOriginal?: boolean;
   heading?: string | null;
+  frameClassName?: string;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [unavailablePhotos, setUnavailablePhotos] = useState<number[]>([]);
@@ -59,7 +61,7 @@ export default function ActivityGallery({ photos, name, viewOriginal, heading = 
           <span>{heading}</span>
         </h3>
       )}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-brand-gold/15 bg-brand-cream/60">
+      <div className={`relative ${frameClassName} overflow-hidden rounded-2xl border border-brand-gold/15 bg-brand-cream/60`}>
         <motion.div
           role="group"
           aria-roledescription="사진"

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Calendar, ChevronDown, ChevronLeft } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import { ministryContent } from "@/content/news";
-import PostBlocks from "@/components/blocks/PostBlocks";
+import PostBlocks, { POST_IMAGE_FRAME } from "@/components/blocks/PostBlocks";
 import { usePublicBoard } from "@/lib/posts";
 
 export default function MinistryBoard() {
@@ -49,8 +49,8 @@ export default function MinistryBoard() {
               <span>영신교회 동정</span>
             </div>
             {selectedPost.img && (
-              <div className="mb-8 overflow-hidden rounded-2xl shadow-sm">
-                <img src={selectedPost.img} alt={selectedPost.title} className="w-full h-auto max-h-[31.25rem] object-cover" referrerPolicy="no-referrer" />
+              <div className={`mb-8 overflow-hidden rounded-2xl shadow-sm ${POST_IMAGE_FRAME}`}>
+                <img src={selectedPost.img} alt={selectedPost.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
               </div>
             )}
             {selectedPost.desc && (

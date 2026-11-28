@@ -77,14 +77,30 @@ export class BoardsService implements OnModuleInit {
     return board;
   }
 
-  async updateBoard(id: number, data: { name?: string; categories?: string[] }) {
+  /**
+   * 게시판 이름·분류 수정. 분류 이름을 바꾸면(renames) 그 분류의 글도 새 이름으로,
+   * 분류를 지우면 그 분류의 글은 "분류 없음"이 됩니다. (2026-11-28 사역갤러리 어드민 피드백: 카테고리 관리 모달)
+   */
+  async updateBoard(id: number, data: { name?: string; categories?: string[]; renames?: { from: string; to: string }[] }) {
     const board = await this.boardRepo.findOne({ where: { id } });
     if (!board) throw new NotFoundException("게시판을 찾을 수 없습니다");
     if (data.name !== undefined && String(data.name).trim()) board.name = String(data.name).trim();
-    if (Array.isArray(data.categories)) {
-      board.categories = Array.from(new Set(data.categories.map((c) => String(c).trim()).filter(Boolean))).slice(0, 30);
-    }
-    return this.boardRepo.save(board);
+    if (!Array.isArray(data.categories)) return this.boardRepo.save(board);
+
+    const before = board.categories ?? [];
+    const next = Array.from(new Set(data.categories.map((c) => String(c).trim()).filter(Boolean))).slice(0, 30);
+    const renames = (Array.isArray(data.renames) ? data.renames : [])
+      .map((r) => ({ from: String(r?.from ?? "").trim(), to: String(r?.to ?? "").trim() }))
+      .filter((r) => r.from && r.to && r.from !== r.to && before.includes(r.from) && next.includes(r.to));
+    const renamedFrom = new Set(renames.map((r) => r.from));
+    const removed = before.filter((c) => !next.includes(c) && !renamedFrom.has(c));
+
+    board.categories = next;
+    return this.dataSource.transaction(async (em) => {
+      for (const r of renames) await em.update(Post, { boardId: board.id, category: r.from }, { category: r.to });
+      for (const c of removed) await em.update(Post, { boardId: board.id, category: c }, { category: null });
+      return em.save(board);
+    });
   }
 
   async listPosts(boardKey: string, publishedOnly: boolean) {
