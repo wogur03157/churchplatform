@@ -29,8 +29,8 @@ export const newMemberContent: NewMemberContent = {
     description: ["등록을 결심하셨다면, 영신교회의 가족으로 함께하는 과정을 안내해 드립니다."],
     steps: [
       { image: "/images/new-family/step_5.png", title: "등록을 결심하셨다면", body: "담당 교역자의 심방을 받게 됩니다.", meta: "STEP 1 · 등록 상담" },
-      { image: "/images/new-family/step_6.png", title: "새가족 소그룹(6-7주)", body: "소그룹을 거쳐 공동체에 배정됩니다.", meta: "STEP 2 · 소그룹 배정" },
-      { image: "/images/new-family/step_7.png", title: "정식 등록교인이 되기까지", body: "담임목사와의 만남과 새가족교육(7주) 프로그램을 수료하면 정식으로 등록교인이 됩니다.", meta: "STEP 3 · 공동체에 정착" },
+      { image: "/images/new-family/step_6.png", title: "새가족 양육(3주)", body: "새가족 양육을 거쳐 공동체에 배정됩니다.", meta: "STEP 2 · 새가족 양육" },
+      { image: "/images/new-family/step_7.png", title: "정식 등록교인이 되기까지", body: "담당 교역자와의 만남과 새가족 양육(3주) 프로그램을 수료하면 정식으로 등록교인이 됩니다.", meta: "STEP 3 · 공동체에 정착" },
     ],
   },
   books: {
@@ -38,6 +38,16 @@ export const newMemberContent: NewMemberContent = {
     title: "처음 믿음을 위한 추천도서",
     description: ["신앙의 질문을 천천히 풀어가며 예수님을 더 깊이 알아가도록 돕는 책들입니다."],
     items: [
+      // 4차 피드백: 담임목사님 책 추가 (김상호, 소유, 2026). 표지는 알라딘 상품 이미지
+      {
+        title: "하나님의 이름은,",
+        author: "김상호",
+        category: "하나님의 이름",
+        description: "오늘 내 삶에 찾아온 열 개의 하나님의 이름 이야기를 따라, 삶의 자리에서 만나는 하나님을 묵상합니다.",
+        cover: "#5E6B5A",
+        image: "/images/new-family/books/gods_name.jpg",
+        accent: "#EBD9B0",
+      },
       {
         title: "순전한 기독교",
         author: "C. S. 루이스",

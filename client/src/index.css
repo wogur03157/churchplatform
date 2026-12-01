@@ -627,8 +627,20 @@
   min-height: clamp(40.625rem, 39.5rem + 4vw, 43.75rem);
 }
 
-/* Mobile and desktop subpage banners share menu titles. */
+/* 서브페이지 배너는 모든 화면(휴대폰·태블릿·PC)에서 같은 메뉴 제목을 씁니다.
+   2026-11-28 4차 피드백: 태블릿에서만 영어 문구·배지가 보이던 문제 */
 .subpage-title-desktop { display: none; }
+.subpage-layout .subpage-hero .text-left > span[class*="inline-flex"],
+.subpage-layout .subpage-hero .subpage-title-mobile { display: none; }
+.subpage-layout .subpage-hero .subpage-title-desktop { display: inline; }
+/* 다음세대 부서 배너 제목은 볼드, 휴대폰에서는 작게 (4차 피드백) */
+:is(.subpage-shell, .subpage-copy-standard) .subpage-hero.nextgen-hero h1[class] { font-weight: 700; }
+@media (max-width: 767px) {
+  :is(.subpage-shell, .subpage-copy-standard) .subpage-hero.nextgen-hero h1[class] {
+    font-size: var(--text-2xl);
+    margin-bottom: 0.5rem;
+  }
+}
 .subpage-layout .subpage-hero h1 span[class] {
   font-size: inherit;
   line-height: inherit;
@@ -785,13 +797,6 @@
     color: rgb(253 251 247 / 85%);
   }
   #예배안내 [id^="worship-schedule-item-"] { border-radius: 0.75rem; }
-  .subpage-layout .subpage-hero .text-left > span[class*="inline-flex"],
-  .subpage-layout .subpage-hero .subpage-title-mobile {
-    display: none;
-  }
-  .subpage-layout .subpage-hero .subpage-title-desktop {
-    display: inline;
-  }
 }
 /* Mobile layout (up to 767px). */
 @media (max-width: 767px) {

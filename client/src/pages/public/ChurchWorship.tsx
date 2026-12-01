@@ -1,114 +1,57 @@
+import { Fragment } from "react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
-import { BookOpen, Calendar, ChevronLeft, Clock, MapPin, Users } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { worshipContent } from "@/content/worship";
-import type { WeekdayWorshipRow, WorshipGroup, WorshipServiceRow } from "@/content/types";
+import { useChurchInfo, worshipTableGroups } from "@/lib/churchInfo";
 
-const BADGE_TONE = {
-  sage: "bg-brand-sage/10 text-brand-sage",
-  gold: "bg-brand-gold/10 text-brand-gold",
-} as const;
-
-const GROUP_ICON = { calendar: Calendar, clock: Clock, book: BookOpen, users: Users } as const;
-const ICON_TONE = {
-  sage: "bg-brand-sage/10 text-brand-sage",
-  gold: "bg-brand-gold/10 text-brand-gold",
-  brown: "bg-brand-brown/10 text-brand-brown",
-} as const;
-
-function GroupIcon({ group }: { group: WorshipGroup<unknown> }) {
-  const Icon = GROUP_ICON[group.icon];
+/**
+ * 예배안내 표 (구분 · 예배 · 시간 · 장소). 값은 어드민 > 교회 정보 수정 > 예배시간.
+ * 근거: 2026-11-28 4차 피드백 (시광교회 홈페이지 하단 표 참고, 어드민 정보와 연결)
+ * PC·태블릿: 구분 칸을 세로로 합침 / 휴대폰: 구분을 줄 제목으로 두고 3칸
+ */
+function WorshipTable() {
+  const groups = worshipTableGroups(useChurchInfo().worshipTimes);
   return (
-    <div className={`p-3 rounded-2xl shrink-0 ${ICON_TONE[group.tone]}`}>
-      <Icon className="w-6 h-6" />
-    </div>
-  );
-}
-
-function ServiceCard({ group }: { group: WorshipGroup<WorshipServiceRow> }) {
-  return (
-    <div className="bg-white p-6 md:p-8 rounded-[2rem] border border-brand-gold/15 shadow-sm text-left hover:shadow-md transition-all">
-      <div className="flex items-center justify-between gap-3 mb-4 w-full">
-        <div className="flex items-center gap-3">
-          <GroupIcon group={group} />
-          <h3 className="font-serif text-xl md:text-2xl font-bold text-brand-brown whitespace-nowrap">{group.title}</h3>
-        </div>
-        <div className="flex items-center gap-1 text-brand-brown/60 shrink-0">
-          <MapPin className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-xs md:text-sm font-sans font-medium whitespace-nowrap">{group.location}</span>
-        </div>
-      </div>
-
-      <div className="divide-y divide-brand-gold/10 font-sans">
-        {group.rows.map((row) => (
-          <div key={row.badge + row.title} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-              <div className="flex items-center gap-3">
-                <span className={`px-2.5 py-1 text-xs font-semibold rounded shrink-0 ${BADGE_TONE[row.badgeTone]}`}>{row.badge}</span>
-                {row.title && <span className="sunday-worship-title text-lg font-normal text-brand-brown">{row.title}</span>}
-              </div>
-              <span className="sm:hidden text-xs font-bold bg-brand-cream px-2 py-1 rounded text-brand-brown/85 whitespace-nowrap">{row.timeShort}</span>
-            </div>
-            <div className="hidden sm:flex items-center text-brand-brown/85">
-              <span className="text-xs md:text-sm font-bold bg-brand-cream px-2 py-1 rounded">{row.timeLong}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function WeekdayTime({ row }: { row: WeekdayWorshipRow }) {
-  if (row.timeShort === row.timeLong) return <>{row.timeLong}</>;
-  return (
-    <>
-      <span className="md:hidden">{row.timeShort.slice(0, 1)}</span>
-      <span className="hidden md:inline">{row.timeLong.slice(0, row.timeLong.indexOf(" "))}</span>
-      {row.timeLong.slice(row.timeLong.indexOf(" "))}
-    </>
-  );
-}
-
-function WeekdayCard({ group }: { group: WorshipGroup<WeekdayWorshipRow> }) {
-  return (
-    <div className="weekday-worship-card bg-white p-6 md:p-8 rounded-[2rem] border border-brand-gold/15 shadow-sm text-left hover:shadow-md transition-all">
-      <div className="flex items-center justify-between gap-2 mb-4 w-full">
-        <div className="flex items-center gap-2 min-w-0">
-          <GroupIcon group={group} />
-          <h3 className="weekday-worship-heading font-serif text-xl md:text-2xl font-bold text-brand-brown whitespace-nowrap">{group.title}</h3>
-        </div>
-        <div className="flex items-center gap-1 text-brand-brown/60 shrink-0">
-          <MapPin className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-xs md:text-sm font-sans font-medium whitespace-nowrap">{group.location}</span>
-        </div>
-      </div>
-
-      <div className="divide-y divide-brand-gold/10 font-sans">
-        {group.rows.map((row) => (
-          <div key={row.badge} className="weekday-worship-row py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center justify-start gap-3 w-full sm:w-auto">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <span className="min-w-[4.5rem] sm:min-w-[5.25rem] px-2 sm:px-2.5 py-0.5 text-center text-xs sm:text-sm md:text-xs font-semibold rounded bg-brand-brown/5 text-brand-brown/80 shrink-0 whitespace-nowrap">
-                  {row.badge}
-                </span>
-                {row.title && <span className="weekday-worship-title block text-xs sm:text-lg font-normal text-brand-brown leading-relaxed whitespace-nowrap">{row.title}</span>}
-              </div>
-            </div>
-            <div className="flex items-center text-brand-brown/85">
-              <span className="text-xs md:text-sm font-bold bg-brand-cream/80 px-2 py-1 rounded text-brand-sage">
-                <WeekdayTime row={row} />
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="bg-white rounded-[2rem] border border-brand-gold/15 shadow-sm px-4 py-2 md:px-8 md:py-4 text-left">
+      <table className="w-full font-sans text-brand-brown border-collapse">
+        <caption className="sr-only">예배 시간 및 장소</caption>
+        <thead>
+          <tr className="border-b border-brand-gold/25 text-sm md:text-base text-brand-brown/60">
+            <th scope="col" className="hidden md:table-cell py-4 pr-4 font-medium text-left w-[18%]">구분</th>
+            <th scope="col" className="py-4 pr-3 md:pr-4 font-medium text-left">예배</th>
+            <th scope="col" className="py-4 pr-3 md:pr-4 font-medium text-left">시간</th>
+            <th scope="col" className="py-4 font-medium text-left">장소</th>
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map(({ group, rows }) => (
+            <Fragment key={group}>
+              <tr className="md:hidden border-b border-brand-gold/10">
+                <th scope="rowgroup" colSpan={3} className="pt-5 pb-2 text-left text-sm font-bold text-brand-sage">{group}</th>
+              </tr>
+              {rows.map((w, i) => (
+                <tr key={`${group}-${i}`} className={i === rows.length - 1 ? "border-b border-brand-gold/25 last:border-b-0" : "md:border-b-0 border-b border-brand-gold/10"}>
+                  {i === 0 && (
+                    <th scope="rowgroup" rowSpan={rows.length} className="hidden md:table-cell py-4 pr-4 align-top text-left text-base md:text-lg font-bold text-brand-brown">
+                      {group}
+                    </th>
+                  )}
+                  <td className={`py-3 md:py-2 pr-3 md:pr-4 text-sm md:text-lg ${i === 0 ? "md:pt-4" : ""} ${i === rows.length - 1 ? "md:pb-4" : ""}`}>{w.name}</td>
+                  <td className={`py-3 md:py-2 pr-3 md:pr-4 text-sm md:text-lg whitespace-nowrap text-brand-brown/85 ${i === 0 ? "md:pt-4" : ""} ${i === rows.length - 1 ? "md:pb-4" : ""}`}>{w.time}</td>
+                  <td className={`py-3 md:py-2 text-sm md:text-lg text-brand-brown/85 ${i === 0 ? "md:pt-4" : ""} ${i === rows.length - 1 ? "md:pb-4" : ""}`}>{w.place}</td>
+                </tr>
+              ))}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 export default function ChurchWorship() {
-  const { hero, sunday, nextGen, weekday } = worshipContent;
+  const { hero } = worshipContent;
 
   return (
     <PublicPageLayout>
@@ -167,10 +110,8 @@ export default function ChurchWorship() {
             </div>
 
             {/* Right Column: Worship Schedules */}
-            <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 items-start">
-              <ServiceCard group={sunday} />
-              <ServiceCard group={nextGen} />
-              <WeekdayCard group={weekday} />
+            <div className="w-full min-w-0">
+              <WorshipTable />
             </div>
           </div>
         </div>

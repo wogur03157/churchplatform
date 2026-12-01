@@ -6,7 +6,7 @@ import { directionsContent } from "@/content/directions";
 import { useChurchInfo } from "@/lib/churchInfo";
 
 const TRANSIT_ICON = { train: Train, bus: Bus, car: Car } as const;
-const TRANSIT_TONE = ["bg-brand-sage/10 text-brand-sage", "bg-brand-gold/10 text-brand-gold"];
+const TRANSIT_TONE = ["bg-brand-sage/10 text-brand-sage", "bg-brand-brown/10 text-brand-brown", "bg-brand-gold/10 text-brand-gold"];
 
 export default function ChurchDirections() {
   const { hero, contact: contactCopy, transit, mapTitle } = directionsContent;
@@ -103,7 +103,7 @@ export default function ChurchDirections() {
                           </div>
                           <div>
                             <h5 className="text-sm md:text-sm font-semibold text-brand-brown">{item.title}</h5>
-                            <p className="text-xs md:text-xs text-brand-brown/70 leading-relaxed mt-0.5">{item.body}</p>
+                            <p className="text-xs md:text-xs text-brand-brown/70 leading-relaxed mt-0.5 whitespace-pre-line break-keep">{item.body}</p>
                           </div>
                         </div>
                       );

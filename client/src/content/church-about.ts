@@ -10,7 +10,7 @@ export const aboutContent: AboutContent = {
     description: "하나님의 말씀을 중심으로 예배하고 양육하며 지역과 세대를 함께 세우는 은혜의 공동체입니다.",
   },
   greeting: {
-    photo: { src: "/images/staff/kim-sangho.jpg", alt: "영신교회 담임목사 김상호", objectPosition: "center 18%" },
+    photo: { src: "/images/staff/kim-sangho-2026.jpg", alt: "영신교회 담임목사 김상호", objectPosition: "center 20%" },
     name: "김상호 담임목사",
     role: "영신교회 담임목사",
     quoteLines: ["\"하나님의 평화와 축복이 여러분의 삶과 가정에 ", "늘 가득하시기를 소망합니다.\""],
@@ -23,7 +23,6 @@ export const aboutContent: AboutContent = {
     { name: "김성호 목사", role: "협동목사", dept: "교육총괄/영신아카데미", img: "/images/staff/kim-sungho.jpg", link: "/ministry/neighbor-love#music-academy" },
     { name: "손창성 전도사", role: "교육전도사", dept: "중고등부/미디어", img: "/images/staff/son-changsung.jpg", link: "/community/departments#youth" },
     { name: "김진영 전도사", role: "교육전도사", dept: "유치부/사랑나눔", img: "/images/staff/kim-jinyoung.jpg", link: "/community/departments#kindergarten" },
-    { name: "허승욱 전도사", role: "교육전도사", dept: "새가족/중보기도", img: "/images/staff/heo-seunguk.jpg", link: "/community/new-member" },
     { name: "김혜민 전도사", role: "찬양전도사", dept: "예배부", img: "/images/6.jpg" },
     { name: "차민경 디렉터", role: "디렉터", dept: "카페쉼/디자인", img: "/images/8.jpeg" },
     { name: "박혜연 디렉터", role: "디렉터", dept: "유아부/미디어", img: "/images/7.jpg", link: "/community/departments#toddler" },

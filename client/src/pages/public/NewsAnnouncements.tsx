@@ -1,18 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronLeft, FileText, Search, X } from "lucide-react";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import ChurchNavigation from "@/components/ChurchNavigation";
 import { noticesContent } from "@/content/news";
 import { usePublicBoard, type PublicPost } from "@/lib/posts";
+import { ImageZoomControls, useImageZoom } from "@/components/ImageZoomControls";
 
 const noticeImages = (post: PublicPost) => post.images;
 const NOTICE_PAGE_SIZE = 6;
 
-/** 이미지만 보는 새 창을 엽니다. */
-function openImageWindow(id: number) {
-  window.open(`/news/announcements/${id}/images`, "_blank", "noopener");
-}
 
 export default function NewsAnnouncements() {
   // DB(어드민 교회소식)에 발행된 글이 있으면 DB, 없으면 정적 샘플. 분류 탭도 DB 게시판 분류를 따릅니다.
@@ -127,11 +124,11 @@ export default function NewsAnnouncements() {
                         key={item.id}
                         className="bg-white rounded-3xl overflow-hidden border border-brand-gold/15 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col text-left"
                       >
-                        {/* Card Image: 클릭하면 새 창에서 이미지만 */}
+                        {/* Card Image(포스터): 클릭하면 모달 (4차 피드백: 새 창 대신 모달) */}
                         <button
                           type="button"
-                          onClick={() => openImageWindow(item.id)}
-                          aria-label={`${item.title} 이미지 새 창으로 보기`}
+                          onClick={() => setSelectedNoticeId(item.id)}
+                          aria-label={`${item.title} 크게 보기`}
                           className="relative h-48 w-full overflow-hidden bg-brand-cream/20 cursor-zoom-in"
                         >
                           <img
@@ -170,7 +167,7 @@ export default function NewsAnnouncements() {
                       <button
                         type="button"
                         onClick={() => setVisibleNoticeCount((prev) => prev + NOTICE_PAGE_SIZE)}
-                        className="flex items-center gap-1.5 px-6 py-2.5 bg-white border border-brand-gold/20 hover:border-brand-sage hover:bg-brand-sage/5 text-brand-brown hover:text-brand-sage text-sm font-medium transition-all cursor-pointer shadow-sm"
+                        className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-white border border-brand-gold/20 hover:border-brand-sage hover:bg-brand-sage/5 text-brand-brown hover:text-brand-sage text-sm font-medium transition-all cursor-pointer shadow-sm"
                       >
                         교회소식 더보기 <ChevronDown className="w-4 h-4 animate-bounce" />
                       </button>
@@ -182,56 +179,77 @@ export default function NewsAnnouncements() {
           </div>
 
           {/* Modal overlay for detailed Notice view */}
-          {selectedNoticeId!==null&&(() => {
-            const currentItem=NOTICE_POSTS.find(n => n.id===selectedNoticeId);
-            if(!currentItem) return null;
-            return (
-              <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-                <motion.div
-                  initial={{ opacity: 0,scale: 0.95 }}
-                  animate={{ opacity: 1,scale: 1 }}
-                  className="bg-brand-cream max-w-5xl w-full rounded-2xl overflow-hidden border border-brand-gold/25 shadow-2xl relative text-left max-h-[92vh] flex flex-col"
-                >
-                  <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-brand-gold/15 bg-white">
-                    <div className="min-w-0">
-                      <span className="inline-block px-2.5 py-1 bg-brand-sage text-white text-2xs font-bold rounded mb-1">{currentItem.category}</span>
-                      <h2 className="notice-modal-title font-serif font-normal text-brand-brown leading-normal">{currentItem.title}</h2>
-                      <p className="text-brand-brown/50 text-xs mt-1 font-mono">발행일자: {currentItem.date}</p>
-                    </div>
-                    <button
-                      onClick={() => setSelectedNoticeId(null)}
-                      aria-label="닫기"
-                      className="shrink-0 p-2 bg-black/60 hover:bg-black/80 rounded-full text-white transition-colors cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* 이미지 여러 장을 세로로 배치. 누르면 새 창에서 확대해서 볼 수 있습니다. */}
-                  <div className="overflow-y-auto overscroll-contain min-h-0 flex-1 p-4 md:p-6 space-y-4">
-                    {noticeImages(currentItem).map((src, index) => (
-                      <button
-                        key={src + index}
-                        type="button"
-                        onClick={() => openImageWindow(currentItem.id)}
-                        aria-label={`${index + 1}번째 이미지 새 창으로 보기`}
-                        className="block w-full cursor-zoom-in"
-                      >
-                        <img
-                          src={src}
-                          alt={`${currentItem.title} ${index + 1}`}
-                          className="w-full h-auto rounded-lg shadow-sm"
-                          referrerPolicy="no-referrer"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
-            );
+          {(() => {
+            const currentItem = selectedNoticeId !== null ? NOTICE_POSTS.find((n) => n.id === selectedNoticeId) : undefined;
+            return currentItem ? <NoticeModal key={currentItem.id} item={currentItem} onClose={() => setSelectedNoticeId(null)} /> : null;
           })()}
         </div>
       </>
     </PublicPageLayout>
+  );
+}
+
+/**
+ * 교회소식 상세 모달: 화면 가로를 넓게 쓰고, 오른쪽 아래 +/-로 바로 확대합니다.
+ * 근거: 2026-11-28 4차 피드백 (새 창 안 함, 모달 가로 확대, 확대/축소, 포스터도 모달)
+ */
+function NoticeModal({ item, onClose }: { item: PublicPost; onClose: () => void }) {
+  const zoomState = useImageZoom();
+  const { zoom } = zoomState;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 md:p-4" onClick={onClose}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.title}
+        onClick={(event) => event.stopPropagation()}
+        className="bg-brand-cream w-full max-w-[min(96vw,90rem)] rounded-2xl overflow-hidden border border-brand-gold/25 shadow-2xl relative text-left h-[94vh] flex flex-col"
+      >
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-brand-gold/15 bg-white">
+          <div className="min-w-0">
+            <span className="inline-block px-2.5 py-1 bg-brand-sage text-white text-2xs font-bold rounded mb-1">{item.category}</span>
+            <h2 className="notice-modal-title font-serif font-normal text-brand-brown leading-normal">{item.title}</h2>
+            <p className="text-brand-brown/50 text-xs mt-1 font-mono">발행일자: {item.date}</p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="닫기"
+            className="shrink-0 p-2 bg-black/60 hover:bg-black/80 rounded-full text-white transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* 이미지 여러 장을 세로로 배치. 확대하면 가로로도 스크롤됩니다 */}
+        <div className="overflow-auto overscroll-contain min-h-0 flex-1 p-3 md:p-6">
+          <div className="mx-auto space-y-4" style={{ width: `calc(min(100%, 64rem) * ${zoom / 100})` }}>
+            {noticeImages(item).map((src, index) => (
+              <img
+                key={src + index}
+                src={src}
+                alt={`${item.title} ${index + 1}`}
+                className="block w-full h-auto rounded-lg shadow-sm"
+                referrerPolicy="no-referrer"
+              />
+            ))}
+          </div>
+        </div>
+        <ImageZoomControls {...zoomState} className="absolute bottom-4 right-4" />
+      </motion.div>
+    </div>
   );
 }

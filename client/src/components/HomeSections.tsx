@@ -3,13 +3,15 @@ import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { useChurchInfo } from "@/lib/churchInfo";
+import { homeWorshipTimes, useChurchInfo } from "@/lib/churchInfo";
 import type { Video } from "@shared/entities";
 import { toSermon } from "@/pages/public/SermonsPage";
 import { Wind, ArrowRight, Calendar, ChevronDown, ChevronLeft, ChevronRight, Church, Cross, Eye, GraduationCap, Heart, Music, Users, Sparkles, MapPin, MonitorPlay, UserPlus, Leaf, Compass, Clock, Play, X, Search, ArrowUpRight, Check, Copy, Bus, Train, Phone } from "lucide-react";
 import IconLogo from "@/components/IconLogo";
 import SermonCard, { type SermonItem } from "@/components/SermonCard";
 import { nextGenItems } from "@/data/nextGen";
+import { departments } from "@/content/departments";
+import { useCategoryPhotosQuery } from "@/lib/categoryPhotos";
 import { DEPARTMENT_SLUGS, NEIGHBOR_LOVE_SLUGS } from "@/content/subpages";
 
 export type HomeSermons = { sunday: SermonItem[]; friday: SermonItem[]; wednesday: SermonItem[]; special: SermonItem[] };
@@ -101,6 +103,7 @@ export default function HomeSections({
   const [isScrolled, setIsScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
   const church = useChurchInfo();
+  const homeTimes = homeWorshipTimes(church.worshipTimes);
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 50);
     onScroll();
@@ -484,14 +487,7 @@ export default function HomeSections({
                         >
                           {/* Image Button with Zoom Effect */}
                           <div className="relative aspect-[2/1] md:aspect-[12/5] w-full overflow-hidden select-none pointer-events-none">
-                            <img
-                              src={item.image}
-                              alt={item.alt}
-                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                              draggable="false"
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                            />
+                            <DepartmentThumb photoCategory={departments[idx]?.photoCategory} fallback={item.image} alt={item.alt} />
                           </div>
 
                           {/* Content Panel */}
@@ -591,9 +587,9 @@ export default function HomeSections({
                 </div>
 
                 {/* Right Column: 예배시간 정보 리스트 */}
-                <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-[repeat(var(--worship-rows),minmax(0,1fr))] lg:grid-cols-1 gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]" style={{ ["--worship-rows" as string]: church.worshipTimes.length }}>
+                <div className="md:col-span-2 lg:col-span-2 order-1 md:order-2 lg:order-2 grid grid-cols-2 md:grid-cols-1 md:grid-rows-[repeat(var(--worship-rows),minmax(0,1fr))] lg:grid-cols-1 gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 lg:justify-center justify-between md:self-center md:h-[26.875rem] lg:h-[24.375rem]" style={{ ["--worship-rows" as string]: homeTimes.length }}>
                   {/* 예배시간은 어드민 > 교회 정보 수정에서 바꿉니다. 휴대폰은 2x2라 위 4개만 보입니다 */}
-                  {church.worshipTimes.map((item,idx) => (
+                  {homeTimes.map((item,idx) => (
                     <motion.div
                       key={idx}
                       whileHover={{ scale: 1.02 }}
@@ -601,8 +597,8 @@ export default function HomeSections({
                       tabIndex={0}
                       onClick={() => navigate("/church/worship")}
                       onKeyDown={(event) => { if (event.key === "Enter") navigate("/church/worship"); }}
-                      aria-label={`${item.type} — 예배안내 페이지로 이동`}
-                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-3 sm:px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx>=4? 'hidden md:flex':'flex'
+                      aria-label={`${item.name} — 예배안내 페이지로 이동`}
+                      className={`cursor-pointer bg-white/15 backdrop-blur-sm px-2 min-[400px]:px-3 sm:px-4 md:px-4 lg:px-6 py-2.5 md:py-0.5 lg:py-4 rounded-[1.75rem] border border-white/15 hover:bg-white/20 transition-all items-center justify-between md:justify-between lg:justify-between h-[3.625rem] sm:h-[3.875rem] md:h-full lg:h-full md:min-h-0 lg:min-h-0 ${idx>=4? 'hidden md:flex':'flex'
                         } flex-row md:flex-row lg:flex-row md:gap-0 lg:gap-0`}
                       id={`worship-schedule-item-${idx}`}
                     >
@@ -610,18 +606,14 @@ export default function HomeSections({
                       <div className="hidden md:flex flex-row items-center justify-between text-left gap-2 lg:gap-4 w-full">
                         {/* Left: Worship Type */}
                         <div className="worship-schedule-title text-brand-gold/60 text-lg md:text-base xl:text-xl min-[1400px]:text-xl lg:text-xl uppercase md:tracking-wide lg:tracking-widest font-semibold leading-none whitespace-nowrap">
-                          <span className="hidden xl:inline">{item.type}</span>
-                          <span className="xl:hidden">{item.short}</span>
+                          {item.name}
                         </div>
                         {/* Right: Place & Time side by side */}
                         <div className="flex flex-row items-center gap-2 lg:gap-4 whitespace-nowrap">
                           {/* Place */}
-                          <div className="flex text-white/40 items-center gap-1 text-sm leading-none">
+                          <div className="hidden xl:flex text-white/40 items-center gap-1 text-sm leading-none">
                             <MapPin className="hidden lg:block w-3.5 h-3.5 text-brand-gold/40 shrink-0" />
-                            <span>
-                              <span className="hidden xl:inline">{item.place}</span>
-                              <span className="xl:hidden">{item.shortPlace}</span>
-                            </span>
+                            <span>{item.place}</span>
                           </div>
                           {/* Time */}
                           <div className="text-xl md:text-lg xl:text-lg min-[1400px]:text-2xl lg:text-2xl font-mono tracking-tight text-brand-gold font-light leading-none">
@@ -631,14 +623,14 @@ export default function HomeSections({
                       </div>
 
                       {/* Mobile Version Layout (Hidden on PC) */}
-                      <div className="flex md:hidden items-center justify-between w-full h-full gap-1 sm:gap-2">
+                      <div className="flex md:hidden items-center justify-between w-full h-full gap-0.5 sm:gap-2">
                         <div className="text-left">
-                          <div className="text-brand-gold/60 text-[0.9375rem] sm:text-lg uppercase tracking-normal sm:tracking-widest font-semibold leading-none whitespace-nowrap">
-                            {item.short}
+                          <div className="text-brand-gold/60 text-[0.8125rem] min-[400px]:text-[0.9375rem] sm:text-lg uppercase tracking-tight min-[400px]:tracking-normal sm:tracking-widest font-semibold leading-none whitespace-nowrap">
+                            {item.name}
                           </div>
                         </div>
                         <div className="text-right flex items-center shrink-0">
-                          <div className="text-base sm:text-xl font-mono tracking-tight text-brand-gold font-light leading-none whitespace-nowrap">
+                          <div className="text-[0.8125rem] min-[400px]:text-base sm:text-xl font-mono tracking-tighter min-[400px]:tracking-tight text-brand-gold font-light leading-none whitespace-nowrap">
                             <WorshipTime time={item.time} />
                           </div>
                         </div>
@@ -662,5 +654,24 @@ function WorshipTime({ time }: { time: string }) {
       {period && <span className="font-sans text-[0.7em] mr-0.5 sm:mr-1 opacity-80">{period}</span>}
       {clock}
     </>
+  );
+}
+
+/**
+ * 홈 다음세대 카드 썸네일: 부서 사진 슬라이드의 첫 장 (없으면 기본 이미지).
+ * 근거: 2026-11-28 4차 피드백 확인 답변 (부서 페이지 배너 배경과 같은 사진)
+ */
+function DepartmentThumb({ photoCategory, fallback, alt }: { photoCategory?: string; fallback: string; alt: string }) {
+  const { photos, isLoading } = useCategoryPhotosQuery(photoCategory);
+  if (isLoading) return <div className="w-full h-full bg-brand-cream" />;
+  return (
+    <img
+      src={photos[0] ?? fallback}
+      alt={alt}
+      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+      draggable="false"
+      referrerPolicy="no-referrer"
+      loading="lazy"
+    />
   );
 }

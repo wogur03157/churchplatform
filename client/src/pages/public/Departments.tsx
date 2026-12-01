@@ -4,12 +4,13 @@ import { useHashSlug } from "@/hooks/useHashSlug";
 import { DEPARTMENT_SLUGS } from "@/content/subpages";
 import { departmentLabels, departments } from "@/content/departments";
 import ActivityGallery from "@/components/ActivityGallery";
-import { useCategoryPhotos } from "@/lib/categoryPhotos";
+import { useCategoryPhotosQuery } from "@/lib/categoryPhotos";
 
 export default function Departments() {
   const [index, setIndex] = useHashSlug(DEPARTMENT_SLUGS);
   const dept = departments[index];
-  const photos = useCategoryPhotos(dept.photoCategory);
+  // 부서 사진 첫 장 = 상단 배너 배경 (4차 피드백, 홈 썸네일도 같은 사진)
+  const { photos, isLoading: photosLoading } = useCategoryPhotosQuery(dept.photoCategory);
   const L = departmentLabels;
   const customStaffPhotos: Record<number, string> = {};
   const staffPhoto = customStaffPhotos[index] || dept.staffPhoto;
@@ -18,8 +19,10 @@ export default function Departments() {
     <PublicPageLayout>
       <div className="min-h-screen bg-brand-cream/40 font-sans pb-16">
         {/* Hero Section Container */}
-        <div className="subpage-hero nextgen-hero relative h-[45vh] md:h-[30vh] w-full overflow-hidden">
-          <img src={dept.heroImage} alt={dept.heroAlt} className="w-full h-full object-cover brightness-[0.7]" referrerPolicy="no-referrer" />
+        <div className="subpage-hero nextgen-hero relative h-[45vh] md:h-[30vh] w-full overflow-hidden bg-brand-brown">
+          {!photosLoading && (
+            <img src={photos[0] ?? dept.heroImage} alt={dept.heroAlt} className="w-full h-full object-cover brightness-[0.7]" referrerPolicy="no-referrer" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-end">
             <div className="max-w-[var(--content-max)] mx-auto w-full px-6 pb-8 md:pb-12 flex justify-between items-end">
               <div className="text-left">
@@ -30,7 +33,7 @@ export default function Departments() {
                   <span className="subpage-title-mobile">{dept.heroTitleMobile}</span>
                   <span className="subpage-title-desktop">{dept.heroTitle}</span>
                 </h1>
-                <p className="hidden md:block text-white/85 text-base md:text-lg font-light max-w-[var(--reading-max)] leading-relaxed border-none break-keep">
+                <p className="text-white/85 text-base md:text-lg font-light max-w-[var(--reading-max)] leading-relaxed border-none break-keep">
                   {dept.heroDescription}
                 </p>
               </div>

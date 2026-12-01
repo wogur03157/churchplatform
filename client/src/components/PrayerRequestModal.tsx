@@ -60,7 +60,7 @@ export default function PrayerRequestModal({ open, onClose }: { open: boolean; o
     >
       {isSubmitted ? (
         <BrandFormSuccess
-          title="소중한 기도가 접수되었습니다"
+          title="기도가 전달되었습니다"
           message="익명 또는 남겨주신 마음 그대로, 영신교회 교역자들이 소중히 마음을 모아 기도하겠습니다."
           onClose={close}
         />

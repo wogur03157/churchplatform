@@ -16,40 +16,8 @@ export type HeroContent = {
 };
 
 /** 예배 한 줄 (주일 예배 등) */
-export type WorshipServiceRow = {
-  badge: string;
-  badgeTone: "sage" | "gold";
-  title: string;
-  /** 모바일에서 보이는 시간 */
-  timeShort: string;
-  /** 데스크탑에서 보이는 시간 */
-  timeLong: string;
-};
-
-/** 주중 예배 한 줄 (요일 표기가 모바일은 짧게, 데스크탑은 길게) */
-export type WeekdayWorshipRow = {
-  badge: string;
-  title: string;
-  timeShort: string;
-  timeLong: string;
-};
-
-export type WorshipGroup<R> = {
-  title: string;
-  /** 카드 아이콘 모양 (같은 모양에 색만 다르게 쓰려면 tone을 바꿈) */
-  icon: "calendar" | "clock" | "book" | "users";
-  /** 아이콘 색 */
-  tone: "sage" | "gold" | "brown";
-  location: string;
-  rows: R[];
-};
-
 export type WorshipContent = {
   hero: HeroContent;
-  sunday: WorshipGroup<WorshipServiceRow>;
-  /** 다음세대 예배 (행마다 장소가 달라서 title에 장소를 씀) */
-  nextGen: WorshipGroup<WorshipServiceRow>;
-  weekday: WorshipGroup<WeekdayWorshipRow>;
 };
 
 /** 교회 소개 */
@@ -104,7 +72,12 @@ export type DirectionsContent = {
 
 /** 하나님 사랑 하위 프로그램 한 개 */
 export type ProgramInfoItem = { label: string; value: string; wide?: boolean; border: "10" | "15" };
-export type ProgramFeature = { title: string; body: string };
+export type ProgramFeature = {
+  title: string;
+  body: string;
+  /** 누르면 여는 모달 (온라인 독서모임 주제별 도서 추천) */
+  action?: "reading-guide";
+};
 export type ProgramDetail = {
   slug: string;
   /** 탭·브레드크럼에 쓰는 이름 */

@@ -5,9 +5,15 @@ import { ArrowDown, ArrowUp, Clock, Globe, Link2, Plus, Trash2 } from "lucide-re
 import { api } from "@/lib/api";
 import {
   CHURCH_INFO_KEYS,
+  WORSHIP_GROUPS,
+  WORSHIP_HOME_MAX,
+  WORSHIP_SHOW_LABEL,
   WORSHIP_TIMES_MAX,
+  homeWorshipTimes,
   toChurchInfo,
   type ChurchInfo,
+  type WorshipGroup,
+  type WorshipShow,
   type WorshipTime,
 } from "@/lib/churchInfo";
 import { Button } from "@/components/ui/button";
@@ -83,18 +89,20 @@ export default function ChurchInfoForm() {
     if (!isUrl(form.youtubeUrl.trim()) || !isUrl(form.instagramUrl.trim()) || !isUrl(form.cafeUrl.trim()))
       return toast.error("링크는 https:// 로 시작하는 주소로 입력해 주세요");
     if (form.worshipTimes.length === 0) return toast.error("예배시간을 1개 이상 입력해 주세요");
-    const badName = form.worshipTimes.findIndex((w) => !w.type.trim());
+    const badName = form.worshipTimes.findIndex((w) => !w.name.trim());
     if (badName >= 0) return toast.error(`${badName + 1}번째 예배 이름을 입력해 주세요`);
     const badTime = form.worshipTimes.findIndex((w) => !/^\d{1,2}:\d{2}$/.test(splitTime(w.time).clock));
     if (badTime >= 0) return toast.error(`${badTime + 1}번째 예배 시간을 09:20처럼 입력해 주세요`);
+    const homeCount = form.worshipTimes.filter((w) => w.show !== "page").length;
+    if (homeCount > WORSHIP_HOME_MAX) return toast.error(`홈에 보이는 예배는 ${WORSHIP_HOME_MAX}개까지입니다 (지금 ${homeCount}개)`);
     save.mutate({
       ...form,
       worshipTimes: form.worshipTimes.map((w) => ({
-        type: w.type.trim(),
-        short: w.short.trim() || w.type.trim(),
+        group: w.group,
+        name: w.name.trim(),
         time: w.time.trim(),
         place: w.place.trim(),
-        shortPlace: w.shortPlace.trim() || w.place.trim(),
+        show: w.show,
       })),
     });
   };
@@ -127,8 +135,9 @@ export default function ChurchInfoForm() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Clock className="h-5 w-5" /> 예배시간</CardTitle>
           <p className="text-sm text-muted-foreground">
-            홈 하단 "예배 시간 및 장소"에 이 순서대로 보입니다(최대 {WORSHIP_TIMES_MAX}개). 휴대폰에서는 위 4개만 보입니다.
-            짧은 이름·장소는 휴대폰·태블릿처럼 좁은 화면에서 씁니다.
+            예배안내 페이지 표(구분별로 묶음)와 홈 하단 "예배 시간 및 장소"에 이 순서대로 보입니다.
+            홈에는 "홈"이 들어간 예배만 최대 {WORSHIP_HOME_MAX}개(휴대폰은 위 4개) 보입니다.
+            지금 홈에 {homeWorshipTimes(form.worshipTimes).length}개가 보입니다.
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -150,14 +159,21 @@ export default function ChurchInfoForm() {
                     </Button>
                   </div>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-[1fr_9rem_auto]">
+                <div className="grid gap-2 sm:grid-cols-[7rem_1fr_auto]">
                   <div>
-                    <Label className="text-xs">예배 이름</Label>
-                    <Input className="mt-1" placeholder="주일 1부 예배" value={w.type} onChange={(e) => setTime(i, { type: e.target.value })} />
+                    <Label className="text-xs">구분</Label>
+                    <select
+                      aria-label="구분"
+                      className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                      value={w.group}
+                      onChange={(e) => setTime(i, { group: e.target.value as WorshipGroup })}
+                    >
+                      {WORSHIP_GROUPS.map((g) => <option key={g}>{g}</option>)}
+                    </select>
                   </div>
                   <div>
-                    <Label className="text-xs">짧은 이름</Label>
-                    <Input className="mt-1" placeholder="1부예배" value={w.short} onChange={(e) => setTime(i, { short: e.target.value })} />
+                    <Label className="text-xs">예배</Label>
+                    <Input className="mt-1" placeholder="주일 1부 예배" value={w.name} onChange={(e) => setTime(i, { name: e.target.value })} />
                   </div>
                   <div>
                     <Label className="text-xs">시간</Label>
@@ -181,14 +197,23 @@ export default function ChurchInfoForm() {
                     </div>
                   </div>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
+                <div className="grid gap-2 sm:grid-cols-[1fr_11rem]">
                   <div>
                     <Label className="text-xs">장소</Label>
                     <Input className="mt-1" placeholder="교회 2층 본당" value={w.place} onChange={(e) => setTime(i, { place: e.target.value })} />
                   </div>
                   <div>
-                    <Label className="text-xs">짧은 장소</Label>
-                    <Input className="mt-1" placeholder="2층 본당" value={w.shortPlace} onChange={(e) => setTime(i, { shortPlace: e.target.value })} />
+                    <Label className="text-xs">보이는 곳</Label>
+                    <select
+                      aria-label="보이는 곳"
+                      className="mt-1 h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+                      value={w.show}
+                      onChange={(e) => setTime(i, { show: e.target.value as WorshipShow })}
+                    >
+                      {(Object.keys(WORSHIP_SHOW_LABEL) as WorshipShow[]).map((k) => (
+                        <option key={k} value={k}>{WORSHIP_SHOW_LABEL[k]}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </div>
@@ -199,7 +224,7 @@ export default function ChurchInfoForm() {
             variant="outline"
             size="sm"
             disabled={form.worshipTimes.length >= WORSHIP_TIMES_MAX}
-            onClick={() => set("worshipTimes", [...form.worshipTimes, { type: "", short: "", time: "오전 ", place: "", shortPlace: "" }])}
+            onClick={() => set("worshipTimes", [...form.worshipTimes, { group: "주일", name: "", time: "오전 ", place: "", show: "both" }])}
           >
             <Plus className="h-4 w-4 mr-1.5" /> 예배 추가
           </Button>

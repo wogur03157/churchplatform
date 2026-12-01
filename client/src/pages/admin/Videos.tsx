@@ -5,11 +5,11 @@ import { useCRUD } from "@/hooks/useCRUD";
 import { getVideoEmbedUrl } from "@/lib/video-utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Edit, Trash2, Video as VideoIcon } from "lucide-react";
@@ -109,13 +109,14 @@ export default function AdminVideos() {
     }
   };
 
-  const handleCreate = () => {
+  const handleCreate = (status: VideoForm["status"]) => {
     if (!form.title.trim() || !form.url.trim()) {
       toast.error("제목과 URL을 입력해주세요");
       return;
     }
     createMutation.mutate({
       ...form,
+      status,
       sermonDate: form.sermonDate || null,
       scripture: form.scripture || null,
       preacher: form.preacher || null,
@@ -142,7 +143,7 @@ export default function AdminVideos() {
     setIsEditOpen(true);
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = (status: VideoForm["status"]) => {
     if (!editingId || !form.title.trim() || !form.url.trim()) {
       toast.error("제목과 URL을 입력해주세요");
       return;
@@ -150,6 +151,7 @@ export default function AdminVideos() {
     updateMutation.mutate({
       id: editingId,
       ...form,
+      status,
       sermonDate: form.sermonDate || null,
       scripture: form.scripture || null,
       preacher: form.preacher || null,
@@ -160,16 +162,31 @@ export default function AdminVideos() {
 
   const formFields = (
     <div className="space-y-4">
-      <div>
-        <Label htmlFor="videoType">영상 유형</Label>
-        <Select value={form.videoType} onValueChange={(v: VideoType) => setField("videoType", v)}>
-          <SelectTrigger id="videoType"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="youtube">YouTube</SelectItem>
-            <SelectItem value="vimeo">Vimeo</SelectItem>
-            <SelectItem value="url">직접 URL</SelectItem>
-          </SelectContent>
-        </Select>
+      {/* 4차 피드백: 카테고리를 영상 유형 옆으로 */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label htmlFor="videoType">영상 유형</Label>
+          <Select value={form.videoType} onValueChange={(v: VideoType) => setField("videoType", v)}>
+            <SelectTrigger id="videoType"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="youtube">YouTube</SelectItem>
+              <SelectItem value="vimeo">Vimeo</SelectItem>
+              <SelectItem value="url">직접 URL</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="category">카테고리</Label>
+          <Select value={form.category} onValueChange={(v) => setField("category", v)}>
+            <SelectTrigger id="category"><SelectValue placeholder="카테고리 선택 (선택사항)" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">없음</SelectItem>
+              {(videoCategories ?? []).map((c) => (
+                <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       <div>
         <Label htmlFor="url">영상 URL</Label>
@@ -202,30 +219,11 @@ export default function AdminVideos() {
           <Input id="preacher" value={form.preacher} onChange={(e) => setField("preacher", e.target.value)} placeholder="예: 김상호 담임목사" />
         </div>
       </div>
-      <div>
-        <Label htmlFor="thumbnailUrl">썸네일 URL (선택사항)</Label>
-        <Input id="thumbnailUrl" value={form.thumbnailUrl} onChange={(e) => setField("thumbnailUrl", e.target.value)} placeholder="https://..." />
-      </div>
-      <div>
-        <Label htmlFor="category">카테고리</Label>
-        <Select value={form.category} onValueChange={(v) => setField("category", v)}>
-          <SelectTrigger id="category"><SelectValue placeholder="카테고리 선택 (선택사항)" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">없음</SelectItem>
-            {(videoCategories ?? []).map((c) => (
-              <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div>
-        <Label htmlFor="displayOrder">표시 순서</Label>
-        <p className="text-xs text-muted-foreground mb-1">0이면 설교 날짜 최신순입니다. 1 이상을 넣으면 그 숫자 순서로 목록 앞에 둡니다.</p>
-        <Input id="displayOrder" type="number" value={form.displayOrder} onChange={(e) => setField("displayOrder", parseInt(e.target.value) || 0)} />
-      </div>
+      {/* 4차 피드백: 썸네일 URL·표시 순서·발행 스위치 대신 상단 고정 + 임시저장/저장 버튼.
+          썸네일은 "유튜브에서 가져오기"로 자동으로 채워집니다. 상단 고정 = 표시 순서 1 (0은 최신순) */}
       <div className="flex items-center space-x-2">
-        <Switch id="published" checked={form.status === "published"} onCheckedChange={(v) => setField("status", v ? "published" : "draft")} />
-        <Label htmlFor="published">발행 상태</Label>
+        <Checkbox id="pinned" checked={form.displayOrder > 0} onCheckedChange={(v) => setField("displayOrder", v === true ? Math.max(1, form.displayOrder) : 0)} />
+        <Label htmlFor="pinned">목록 상단에 고정</Label>
       </div>
     </div>
   );
@@ -249,11 +247,14 @@ export default function AdminVideos() {
               <DialogDescription>새 영상을 등록하세요</DialogDescription>
             </DialogHeader>
             {formFields}
-            <DialogFooter>
-              <Button variant="outline" onClick={resetForm}>취소</Button>
-              <Button onClick={handleCreate} disabled={createMutation.isPending}>
-                {createMutation.isPending ? "등록 중..." : "등록"}
-              </Button>
+            <DialogFooter className="sm:justify-between">
+              <Button variant="outline" onClick={() => handleCreate("draft")} disabled={createMutation.isPending}>임시저장</Button>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={resetForm}>취소</Button>
+                <Button onClick={() => handleCreate("published")} disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "저장 중..." : "저장"}
+                </Button>
+              </div>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -283,14 +284,16 @@ export default function AdminVideos() {
                     <div className="flex-1">
                       <CardTitle className="flex items-center gap-2 text-base">
                         {video.title}
-                        {video.status === "published" && (
+                        {video.status === "published" ? (
                           <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">발행됨</span>
+                        ) : (
+                          <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded">임시저장</span>
                         )}
                       </CardTitle>
                       <CardDescription className="text-xs flex items-center gap-2">
                         {video.videoType.toUpperCase()}
                         {video.sermonDate ? ` · ${String(video.sermonDate).slice(0, 10)}` : ""}
-                        {video.displayOrder ? ` · 순서 ${video.displayOrder}` : ""}
+                        {video.displayOrder ? " · 상단 고정" : ""}
                         {video.category && <Badge variant="outline" className="text-xs">{video.category}</Badge>}
                       </CardDescription>
                     </div>
@@ -329,12 +332,15 @@ export default function AdminVideos() {
             <DialogDescription>영상 정보를 수정하세요</DialogDescription>
           </DialogHeader>
           {formFields}
-          <DialogFooter>
-            <Button variant="outline" onClick={resetForm}>취소</Button>
-            <Button onClick={handleUpdate} disabled={updateMutation.isPending}>
-              {updateMutation.isPending ? "수정 중..." : "수정"}
-            </Button>
-          </DialogFooter>
+          <DialogFooter className="sm:justify-between">
+              <Button variant="outline" onClick={() => handleUpdate("draft")} disabled={updateMutation.isPending}>임시저장</Button>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={resetForm}>취소</Button>
+                <Button onClick={() => handleUpdate("published")} disabled={updateMutation.isPending}>
+                  {updateMutation.isPending ? "저장 중..." : "저장"}
+                </Button>
+              </div>
+            </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

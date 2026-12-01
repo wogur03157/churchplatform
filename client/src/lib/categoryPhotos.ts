@@ -10,7 +10,12 @@ import { api } from "@/lib/api";
 const EMPTY: string[] = [];
 
 export function useCategoryPhotos(photoCategory: string | undefined): string[] {
-  const { data } = useQuery({
+  return useCategoryPhotosQuery(photoCategory).photos;
+}
+
+/** 대표 사진(첫 장)을 배경·썸네일로 쓸 때: 불러오는 중에는 기본 이미지를 잠깐 보여주지 않도록 isLoading도 돌려줍니다 */
+export function useCategoryPhotosQuery(photoCategory: string | undefined): { photos: string[]; isLoading: boolean } {
+  const { data, isLoading } = useQuery({
     queryKey: ["images", "public", photoCategory],
     queryFn: () => api.get<{ url: string }[]>(`/images?category=${encodeURIComponent(photoCategory!)}&publishedOnly=true`),
     enabled: Boolean(photoCategory),
@@ -18,8 +23,9 @@ export function useCategoryPhotos(photoCategory: string | undefined): string[] {
     retry: 1,
   });
   // 슬라이더는 사진 목록이 바뀌면 첫 장으로 돌아가므로, 같은 내용이면 같은 배열을 돌려줍니다
-  return useMemo(() => {
+  const photos = useMemo(() => {
     const urls = (data ?? []).map((img) => img.url).filter(Boolean);
     return urls.length ? urls : EMPTY;
   }, [data]);
+  return { photos, isLoading: Boolean(photoCategory) && isLoading };
 }

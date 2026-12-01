@@ -135,9 +135,10 @@ export default function ChurchAbout() {
             <div className="w-full min-w-0 space-y-6">
               {/* 담임목사 인사말 Card */}
               <div className="text-left">
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-6 items-start">
+                {/* PC: 사진은 원본 비율(4:5) 고정 폭, 글이 남은 너비를 채움. 4차 피드백 */}
+                <div className="grid grid-cols-1 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[18.75rem_minmax(0,1fr)] gap-6 items-start">
                   <div className="min-w-0 flex flex-col items-center">
-                    <div className="w-full h-[23.75rem] rounded-2xl overflow-hidden border border-brand-gold/15 shadow-sm">
+                    <div className="w-full aspect-[4/3] md:aspect-[4/5] rounded-2xl overflow-hidden border border-brand-gold/15 shadow-sm">
                       <img
                         src={greeting.photo.src}
                         alt={greeting.photo.alt}
@@ -152,7 +153,7 @@ export default function ChurchAbout() {
                     </div>
                   </div>
 
-                  <div className="min-w-0 space-y-4 p-4 md:p-6 mt-4 md:min-h-[23.75rem] md:flex md:flex-col md:justify-center">
+                  <div className="min-w-0 space-y-4 p-4 md:p-6 mt-4 md:mt-0 md:flex md:flex-col md:justify-center">
                     <h4 className="font-serif text-base md:text-lg font-bold text-brand-brown leading-snug">
                       {greeting.quoteLines[0]}
                       <br className="hidden md:block" />

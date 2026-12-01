@@ -165,7 +165,7 @@ export default function MinistryBoard() {
                         setVisibleMinistryCount(currentCount + pageSize);
                         setHasExpanded(true);
                       }}
-                      className="flex items-center gap-1.5 px-6 py-2.5 bg-white border border-brand-gold/20 hover:border-brand-sage hover:bg-brand-sage/5 text-brand-brown hover:text-brand-sage text-sm font-semibold rounded-full shadow-sm transition-all duration-200 cursor-pointer"
+                      className="flex items-center gap-1.5 px-6 py-2.5 bg-white border border-brand-gold/20 hover:border-brand-sage hover:bg-brand-sage/5 text-brand-brown hover:text-brand-sage text-sm font-semibold rounded-xl shadow-sm transition-all duration-200 cursor-pointer"
                     >
                       사역과 섬김의 모습 더보기 <ChevronDown className="w-4 h-4 animate-bounce" />
                     </button>

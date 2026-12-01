@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { BookOpen, ChevronLeft, Heart, Sparkles, Users } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Heart, Sparkles, Users } from "lucide-react";
+import ReadingGuideModal from "@/components/ReadingGuideModal";
 import PublicPageLayout from "@/components/PublicPageLayout";
 import { useHashSlug } from "@/hooks/useHashSlug";
 import { GOD_LOVE_SLUGS } from "@/content/subpages";
@@ -18,6 +20,7 @@ export default function GodsLove() {
   const Icon = PROGRAM_ICON[program.icon];
 
   const selectProgram = (i: number) => setIndex(i);
+  const [readingGuideOpen, setReadingGuideOpen] = useState(false);
 
   return (
     <PublicPageLayout>
@@ -152,15 +155,29 @@ export default function GodsLove() {
                     {godsLoveHero.featureTitle}
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-sans">
-                    {program.features.map((feat, idx) => (
-                      <div key={feat.title} className="border border-brand-gold/10 p-5 rounded-2xl bg-white hover:border-brand-sage transition-colors text-left flex gap-3 items-start">
-                        <span className="p-1 rounded-lg bg-brand-sage/10 text-brand-sage text-sm font-bold shrink-0">0{idx + 1}</span>
-                        <div>
-                          <h4 className="text-sm md:text-lg font-semibold text-brand-brown mb-1">{feat.title}</h4>
-                          <p className="text-sm md:text-sm text-brand-brown/70 leading-relaxed font-light">{feat.body}</p>
-                        </div>
-                      </div>
-                    ))}
+                    {program.features.map((feat, idx) => {
+                      const body = (
+                        <>
+                          <span className="p-1 rounded-lg bg-brand-sage/10 text-brand-sage text-sm font-bold shrink-0">0{idx + 1}</span>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-sm md:text-lg font-semibold text-brand-brown mb-1">{feat.title}</h4>
+                            <p className="text-sm md:text-sm text-brand-brown/70 leading-relaxed font-light">{feat.body}</p>
+                          </div>
+                        </>
+                      );
+                      const cardClass = "border border-brand-gold/10 p-5 rounded-2xl bg-white hover:border-brand-sage transition-colors text-left flex gap-3 items-start";
+                      // 주제별 도서 추천: 누르면 모달 (4차 피드백 담임목사님 요청 1안)
+                      return feat.action === "reading-guide" ? (
+                        <button key={feat.title} type="button" onClick={() => setReadingGuideOpen(true)} className={`${cardClass} cursor-pointer group`}>
+                          {body}
+                          <span className="self-center text-xs font-semibold text-brand-sage whitespace-nowrap flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                            도서 보기 <ChevronRight className="w-4 h-4" />
+                          </span>
+                        </button>
+                      ) : (
+                        <div key={feat.title} className={cardClass}>{body}</div>
+                      );
+                    })}
                   </div>
                 </div>}
               </motion.div>
@@ -168,6 +185,7 @@ export default function GodsLove() {
           </div>
         </div>
       </div>
+      <ReadingGuideModal open={readingGuideOpen} onClose={() => setReadingGuideOpen(false)} />
     </PublicPageLayout>
   );
 }
