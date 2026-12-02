@@ -1,5 +1,7 @@
 # 모듈화·확장성 리팩터링 (2026-03-11)
 
+> `[기록]` 2026-03 리팩터링 기록입니다. `useCRUD`, `video-utils`, `shared/entities.ts`는 지금도 씁니다. 4번(Mock 데이터)과 "mock 데이터 수정 시" 규칙은 실제 DB 전환 후 `[DEPRECATED]`입니다.
+
 ## 배경
 
 두 명이 함께 개발하는 구조에서 새 기능을 추가할 때마다 동일한 코드를 복붙해야 하는 문제가 있었습니다.
@@ -117,7 +119,7 @@ confirmDelete(video.id); // confirm() 포함
 
 ---
 
-## 4. Mock 데이터 분리 (`server/modules/mock/mock-store.ts`)
+## ~~4. Mock 데이터 분리 (`server/modules/mock/mock-store.ts`)~~ `[DEPRECATED]` 실제 DB 사용
 
 ### 문제
 `mock-data.controller.ts` 한 파일에 데이터 배열 + 컨트롤러 로직이 혼재해 811줄에 달했습니다.
@@ -170,7 +172,7 @@ server/modules/mock/
 - 임베드 URL 생성은 반드시 `getVideoEmbedUrl()`을 사용
 - 새 플랫폼 지원이 필요하면 `video-utils.ts` 한 곳만 수정
 
-### mock 데이터 수정 시
+### ~~mock 데이터 수정 시~~ `[DEPRECATED]`
 
 - `mock-store.ts`만 수정
 - 컨트롤러 로직 변경이 필요한 경우에만 `mock-data.controller.ts` 수정

@@ -1,7 +1,10 @@
 # 영신교회 메뉴 구조 재편 — 구현 문서
 
+> `[기록]` 2026-03 메뉴 재편 구현 기록입니다. 구현은 끝났고, 그 뒤 Mock 서버 → 실제 DB, ys 디자인 이관(2026-10~11)으로 많이 바뀌었습니다.
+> **지금 메뉴·페이지 구조의 기준은 `admin-plan-2026-11.md` 8장(메뉴 CMS 로드맵)과 `project-structure.md`입니다.** 지금과 다른 줄은 취소선으로 표시했습니다.
+
 > 작성일: 2026-03-03
-> 상태: 구현 대기 중
+> 상태: ~~구현 대기 중~~ 구현 완료(2026-03). 이후 구조 변경은 위 안내 참고
 
 ---
 
@@ -9,7 +12,7 @@
 
 | 영역 | 신규 파일 | 수정 파일 |
 |------|-----------|-----------|
-| 서버 mock | 5개 컨트롤러 추가 | mock-data.controller.ts, mock.module.ts |
+| ~~서버 mock~~ (지금은 실제 DB 모듈) | 5개 컨트롤러 추가 | mock-data.controller.ts, mock.module.ts |
 | 클라이언트 컴포넌트 | 2개 | PublicView.tsx, DashboardLayout.tsx |
 | 공개 페이지 | 13개 | App.tsx |
 | 관리자 페이지 | 4개 | Videos.tsx, App.tsx |
@@ -44,7 +47,7 @@ DELETE /video-categories/:id  → 삭제 (isBuiltIn=false만)
 | 부활절 | easter | false |
 | 성탄절 | christmas | false |
 
-### 2-3. MockPageGroupsController (신규)
+### ~~2-3. MockPageGroupsController (신규)~~ `[보관]` page_groups는 메뉴 트리로 흡수 예정 (admin-plan 8장 1-4)
 
 ```
 GET  /page-groups?groupKey=departments  → 소그룹 목록 (필터)
@@ -116,7 +119,7 @@ NAV_MENU 구조:
 교회소식  → 공지사항 / 사역게시판
 ```
 
-groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 동적 렌더링.
+~~groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 동적 렌더링.~~ → 지금은 `PublicHeader.tsx`의 `SITEMAP` 상수(코드 고정). 3단계는 `#slug` 해시로 이동
 
 ### 3-2. PublicPageLayout.tsx (신규)
 **경로:** `client/src/components/PublicPageLayout.tsx`
@@ -135,16 +138,16 @@ groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 �
 | ChurchAbout.tsx | /church/about | 교회 소개 (정적) |
 | ChurchWorship.tsx | /church/worship | 예배 시간표 (정적 표) |
 | ChurchDirections.tsx | /church/directions | Kakao Maps 링크 + site-config의 map_address 사용 |
-| SermonList.tsx | (재사용 컴포넌트) | category prop → GET /videos?category=xxx |
+| ~~SermonList.tsx~~ → `SermonsPage.tsx` | (재사용 컴포넌트) | GET /videos (media 영상) |
 | SundaySermons.tsx | /sermons/sunday | SermonList(category=sunday) |
 | MidweekSermons.tsx | /sermons/midweek | SermonList(wednesday+friday) |
 | SpecialSermons.tsx | /sermons/special | SermonList(category 없는 것) |
-| CommunityDepartments.tsx | /community/departments + /:slug | GET /page-groups?groupKey=departments |
+| ~~CommunityDepartments.tsx~~ → `Departments.tsx` | /community/departments#slug | ~~GET /page-groups~~ → `content/departments.ts` + 부서 사진(media) |
 | SmallChurch.tsx | /community/small-church | 정적 소개 |
 | NewMember.tsx | /community/new-member | 안내 + GET /form-fields → POST /form-submissions |
-| Ministry.tsx | /ministry/god-love, /ministry/neighbor-love | groupKey prop, GET /page-groups 재사용 |
-| NewsAnnouncements.tsx | /news/announcements | GET /announcements (기존 API) |
-| MinistryBoard.tsx | /news/ministry-board | GET /images?publishedOnly=true |
+| ~~Ministry.tsx~~ → `GodsLove.tsx`, `NeighborLove.tsx` | /ministry/god-love#slug, /ministry/neighbor-love#slug | ~~GET /page-groups~~ → `content/gods-love.ts`, `content/neighbor-love.ts` |
+| NewsAnnouncements.tsx | /news/announcements | ~~GET /announcements~~ → 게시판 `boards`(notice) |
+| MinistryBoard.tsx | /news/ministry-board | ~~GET /images~~ → 게시판 `boards`(gallery), 블록형 본문 |
 
 ---
 
@@ -154,8 +157,8 @@ groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 �
 
 | 파일 | URL | 내용 |
 |------|-----|------|
-| VideoCategories.tsx | /admin/video-categories | CRUD 테이블, isBuiltIn 행은 삭제 버튼 비활성 |
-| PageGroups.tsx | /admin/page-groups | groupKey 탭 전환 + CRUD |
+| VideoCategories.tsx | /admin/video-categories | 지금 메뉴 이름 "미디어 카테고리" (`media_categories`, 영상·사진 분류) |
+| ~~PageGroups.tsx~~ `[보관]` | /admin/page-groups | 메뉴 숨김, 메뉴 트리로 흡수 예정 |
 | FormConfig.tsx | /admin/form-config | 폼 필드 순서/활성화 설정 |
 | FormSubmissions.tsx | /admin/form-submissions | 신청 내역 읽기 전용 테이블 |
 
@@ -174,13 +177,13 @@ groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 �
 /sermons/midweek           → MidweekSermons
 /sermons/special           → SpecialSermons
 /community/departments     → CommunityDepartments
-/community/departments/:slug → CommunityDepartments
+~~/community/departments/:slug → CommunityDepartments~~ (지금은 #slug)
 /community/small-church    → SmallChurch
 /community/new-member      → NewMember
 /ministry/god-love         → Ministry (groupKey="god-love")
-/ministry/god-love/:slug   → Ministry (groupKey="god-love")
+~~/ministry/god-love/:slug   → Ministry~~ (지금은 #slug)
 /ministry/neighbor-love    → Ministry (groupKey="neighbor-love")
-/ministry/neighbor-love/:slug → Ministry (groupKey="neighbor-love")
+~~/ministry/neighbor-love/:slug → Ministry~~ (지금은 #slug)
 /news/announcements        → NewsAnnouncements
 /news/ministry-board       → MinistryBoard
 
@@ -231,7 +234,7 @@ groupKey가 있는 메뉴는 `GET /page-groups?groupKey=xxx` fetch 후 3단계 �
 | 항목 | 결정 |
 |------|------|
 | 라우팅 충돌 | `/church/about` 같은 2-segment 경로는 wouter `/:churchSlug`(1-segment)와 충돌 없음 |
-| 페이지 콘텐츠 | 현재는 정적, 향후 site-config/page-groups로 관리자 편집 가능 구조 |
-| 설교 필터 | video.category 컬럼으로 sunday/wednesday/friday/기타 분류 |
+| 페이지 콘텐츠 | 현재는 정적, ~~향후 site-config/page-groups로 관리자 편집 가능 구조~~ → `content/*.ts`(형식 `types.ts`)를 DB JSON으로 옮김 (admin-plan 8장 1-1·1-2) |
+| 설교 필터 | ~~video.category 컬럼~~ → `media.categoryId` + `media_categories` |
 | 지도 | Kakao Maps 링크 방식 (임베드 URL은 site-config에 저장, 비어있으면 링크로 대체) |
 | 신청 폼 | form-fields API로 동적 렌더링, 제출 시 form-submissions POST |

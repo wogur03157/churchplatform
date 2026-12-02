@@ -1,5 +1,7 @@
 # MySQL 설치 및 DB 세팅 가이드
 
+> `[현행]` 설치 부분은 지금도 맞습니다. **스키마 적용(`db-schema.sql`)은 `[DEPRECATED]`** — 2026-03 구조라 지금 테이블과 달라서 파일을 2026-12-02에 삭제했습니다. 테이블은 덤프(`backups/` 또는 운영 덤프)를 가져와 만듭니다.
+
 > macOS 기준. Docker 방식도 함께 제공.
 
 ---
@@ -91,7 +93,14 @@ EXIT;
 
 ---
 
-## 스키마 적용
+## ~~스키마 적용~~ `[DEPRECATED]` 덤프로 대체
+
+```bash
+# 지금 방식 (예): 덤프 가져오기
+mysql -u churchuser -p churchPlatform < backups/<덤프 파일>.sql
+```
+
+아래는 예전 방식입니다(`db-schema.sql`은 2026-12-02 삭제).
 
 ```bash
 mysql -u churchuser -pchurchpassword churchplatform < z_docs/db-schema.sql
@@ -179,5 +188,5 @@ docker restart churchplatform-mysql
 
 # 테이블 초기화 (주의: 전체 삭제)
 mysql -u churchuser -pchurchpassword -e "DROP DATABASE churchplatform; CREATE DATABASE churchplatform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u churchuser -pchurchpassword churchplatform < z_docs/db-schema.sql
+mysql -u churchuser -pchurchpassword churchplatform < backups/<덤프 파일>.sql   # 예전: ~~z_docs/db-schema.sql~~ (2026-12-02 삭제)
 ```

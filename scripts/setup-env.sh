@@ -84,14 +84,16 @@ echo "   ${SERVER_DOMAIN}/api/oauth/callback"
 echo ""
 
 # ── DB 초기화 여부 ────────────────────────────────────────────
-read -p "DB 초기화(dump.sql 임포트)도 진행할까요? (y/N): " do_db
+# 루트 dump.sql은 2026-12-02에 삭제. 덤프 파일 경로를 직접 입력받습니다.
+read -p "DB 초기화(덤프 파일 임포트)도 진행할까요? (y/N): " do_db
 if [[ "$do_db" =~ ^[Yy]$ ]]; then
-  if [ ! -f dump.sql ]; then
-    echo "❌ dump.sql 파일이 없습니다."
+  read -p "덤프 파일 경로 (예: backups/deploy_2026-12-01.sql): " dump_file
+  if [ ! -f "$dump_file" ]; then
+    echo "❌ $dump_file 파일이 없습니다."
     exit 1
   fi
   echo "DB 임포트 중..."
-  mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" < dump.sql
+  mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASS" "$DB_NAME" < "$dump_file"
   echo "✅ DB 임포트 완료"
 fi
 

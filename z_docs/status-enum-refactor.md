@@ -1,5 +1,7 @@
 # 상태 Enum 리팩터링 (2026-03-11)
 
+> `[기록]` 2026-03 리팩터링 기록입니다. status 문자열 방식은 지금도 기준입니다(예: 게시판 글 `draft`/`published`, 메뉴 `active`/`hidden`).
+
 ## 배경
 
 엔티티의 boolean 필드(`isPublished: 0 | 1`, `isActive: 0 | 1` 등)를 의미있는 string 상태값으로 전환했습니다.

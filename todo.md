@@ -96,8 +96,8 @@
 - [x] Mock 모드 / 실 DB 모드 자동 전환 (SKIP_DB, DATABASE_URL)
 - [x] 실 DB 연동 (TypeORM + MySQL, 누락 모듈 5개 구현)
 - [x] 로컬 파일 업로드 폴백 (`uploads/` 폴더, S3 연동 전)
-- [x] DB 스키마 문서화 (`z_docs/db-schema.sql`)
-- [x] 시드 데이터 SQL (`z_docs/seed.sql`)
+- [x] DB 스키마 문서화 (~~`z_docs/db-schema.sql`~~ 2026-12-02 삭제, 지금은 DB 덤프 기준)
+- [x] 시드 데이터 SQL (~~`z_docs/seed.sql`~~ 2026-12-02 삭제)
 
 ### 인증 / 권한
 - [x] Google OAuth 로그인 (authorization code flow)

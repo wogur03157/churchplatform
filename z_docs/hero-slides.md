@@ -1,5 +1,8 @@
 # 히어로 배너 (Hero Slides)
 
+> `[보관]` 공개 홈은 지금도 `hero_slides`를 읽지만 **1장만** 보여 줍니다(`PublicView.tsx`의 `HERO_MAX_SLIDES = 1`, 빛 효과 `HERO_LIGHTS_ENABLED`). 관리 화면(`LayoutSettings.tsx`, 어드민 "레이아웃 설정")은 보관 상태입니다.
+> 근거와 슬라이드로 늘릴 때 할 일: `admin-plan-2026-11.md` 3차 결정 5-1. ~~Embla Carousel~~ → 지금은 `HeroCarousel`(6초 자동 전환, 크로스페이드).
+
 ## 개요
 
 홈화면 최상단 섹션을 슬라이드 배너로 교체. 관리자가 다양한 타입의 슬라이드를 등록하면

@@ -1,5 +1,8 @@
 # 관리자 권한 설정 구현 (2026-03-05)
 
+> `[보관]` 2026-03 구현. 지금은 **소유자/편집자 2단계**만 쓰고, 관리자별 메뉴 권한은 나중에 합니다(`admin-plan-2026-11.md` 3차 결정 5-5). 권한 설정 화면(슈퍼어드민 `ChurchDetail`)은 보관 상태입니다.
+> `permKey`와 `getNavState()`는 `DashboardLayout.tsx`에 지금도 남아 있습니다. 아래 "변경 파일"의 Mock 서버 부분은 실제 DB 전환 후 쓰지 않습니다(취소선).
+
 ## 개요
 
 슈퍼어드민이 교회별 기능을 제어(기능 설정)하고, 각 관리자별 메뉴 접근을 제어(권한 설정)할 수 있도록 구현.
@@ -50,7 +53,7 @@
 
 ### 서버
 
-#### `server/modules/mock/mock-data.controller.ts`
+#### ~~`server/modules/mock/mock-data.controller.ts`~~ `[DEPRECATED]` Mock 서버
 - `ALL_PERM_KEYS` 상수 추가 (10개 권한 키)
 - `ADMIN_PERMISSIONS` 데이터 추가 (박집사 id:3, 전체 허용)
 - `getEnabledFeatures(churchId)` 함수 export — auth controller에서 사용
@@ -60,12 +63,12 @@
   - `PATCH /admins/:id/permissions` — `{ permKey, status: "allowed" | "denied" }` 업데이트
 - `ALL_FEATURE_KEYS`에 신규 기능 키 추가 (`video_categories`, `popups`, `page_groups`, `form_config`, `form_submissions`, `ai_assistant`)
 
-#### `server/modules/mock/mock-auth.controller.ts`
+#### ~~`server/modules/mock/mock-auth.controller.ts`~~ `[DEPRECATED]`
 - `me()` 응답에 `permissions`, `enabledFeatures` 추가
   - `super_admin`: `permissions: null`, `enabledFeatures: null` (전체 허용)
   - `church_admin`: 각각 허용 목록 배열
 
-#### `server/modules/mock/mock.module.ts`
+#### ~~`server/modules/mock/mock.module.ts`~~ `[DEPRECATED]`
 - `MockAdminPermissionsController` 등록
 
 ### 클라이언트
