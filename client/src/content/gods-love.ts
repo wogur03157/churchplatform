@@ -63,7 +63,6 @@ export const godsLovePrograms: ProgramDetail[] = [
       { title: "시공간을 초월한 나눔", body: "바쁜 일정과 일상 속에서도 거리에 구애받지 않고 유기적으로 신앙 교제를 넓힙니다." },
       { title: "주제별 도서 추천", body: "결혼/가정, 직업/진로, 경건생활, 성경/말씀 주제별로 읽을 책을 안내합니다.", action: "reading-guide" },
     ],
-    hidden: true,
   },
   {
     slug: "mothers-fathers-wise",

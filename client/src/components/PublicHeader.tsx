@@ -54,6 +54,7 @@ export const SITEMAP: SitemapCategory[] = [
         subItems: [
           { name: "제자반/사역반", href: "/ministry/god-love#disciple-training" },
           { name: "성경대학", href: "/ministry/god-love#bible-college" },
+          { name: "온라인 독서모임", href: "/ministry/god-love#online-reading" },
           { name: "마더와이즈/파더와이즈", href: "/ministry/god-love#mothers-fathers-wise" },
         ],
       },
