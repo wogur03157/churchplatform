@@ -232,8 +232,8 @@ export default function AdminVideos() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">영상 관리</h1>
-          <p className="text-muted-foreground mt-2">영상을 등록하고 관리하세요</p>
+          <h1 className="text-3xl font-bold">설교 영상</h1>
+          <p className="text-muted-foreground mt-2">설교 영상을 등록하고 관리합니다</p>
         </div>
         <Dialog open={isCreateOpen} onOpenChange={(open) => { if (!open) resetForm(); else setIsCreateOpen(true); }}>
           <DialogTrigger asChild>

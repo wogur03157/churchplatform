@@ -16,7 +16,7 @@ export const departments: Department[] = [
     location: "3층 유아부실",
     motto: "마땅히 행할 길을 아이에게 가르치라 그리하면 늙어도 그것을 떠나지 아니하리라 (잠언 22:6)",
     staff: "박혜연 디렉터",
-    staffPhoto: "/images/7.jpg",
+    staffPhoto: "/images/staff/park-hyeyeon.jpg",
     photoTall: false,
     intro: "유아부는 아이들의 눈높이에 맞춰 말씀을 나누고, 아기음악회와 다양한 말씀 중심의 활동을 통해 하나님을 경험하며 스스로 예배하는 힘을 키워가는 공동체입니다.",
     calendar: [

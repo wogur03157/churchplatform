@@ -57,25 +57,27 @@ type NavItem = {
   archived?: string;
 };
 
+// 보이는 메뉴의 이름·순서: 2026-12-04 결정 (자주 쓰는 것부터, 관리자 계정은 맨 아래)
 const NAV_ITEMS: NavItem[] = [
   { icon: LayoutDashboard, label: "대시보드", path: "/admin", permKey: null },
   { icon: FileText, label: "공지사항", path: "/admin/announcements", permKey: "announcements", archived: "2단계 게시판(교회소식)으로 대체 예정" },
   { icon: Newspaper, label: "교회소식", path: "/admin/boards/notice", permKey: null },
   { icon: GalleryHorizontal, label: "사역갤러리", path: "/admin/boards/gallery", permKey: null },
-  { icon: ImageIcon, label: "이미지", path: "/admin/images", permKey: "images" },
-  { icon: Video, label: "영상", path: "/admin/videos", permKey: "videos" },
-  { icon: Tag, label: "미디어 카테고리", path: "/admin/video-categories", permKey: "video_categories" },
+  { icon: Video, label: "설교 영상", path: "/admin/videos", permKey: "videos" },
+  { icon: ClipboardList, label: "신청 내역", path: "/admin/form-submissions", permKey: "form_submissions" },
+  { icon: FormInput, label: "신청서 양식", path: "/admin/form-config", permKey: "form_config" },
+  { icon: ImageIcon, label: "부서/사역별 사진", path: "/admin/images", permKey: "images" },
+  { icon: Globe, label: "교회 정보 수정", path: "/admin/site-settings", permKey: "layout_settings" },
+  { icon: Tag, label: "미디어 카테고리", path: "/admin/video-categories", permKey: "video_categories", archived: "아직 커스텀 불가라 숨김 (2026-12-04 결정)" },
   { icon: MessageSquare, label: "플로팅 메시지", path: "/admin/floating-messages", permKey: "floating_messages", archived: "지금 디자인에 없음. 플로팅 버튼은 content/floating.ts" },
   { icon: Layers, label: "팝업", path: "/admin/popups", permKey: "popups", archived: "폼 연결 기능은 만들고 보관 (3차 결정 5-2)" },
   { icon: Settings, label: "레이아웃 설정", path: "/admin/layout", permKey: "layout_settings", archived: "예전 디자인 기준. 4단계 홈 블록화 때 재설계" },
   { icon: Users, label: "그룹 관리", path: "/admin/page-groups", permKey: "page_groups", archived: "메뉴 CMS로 흡수 예정 (3차 결정 5-4)" },
-  { icon: FormInput, label: "폼 설정", path: "/admin/form-config", permKey: "form_config" },
-  { icon: ClipboardList, label: "신청 내역", path: "/admin/form-submissions", permKey: "form_submissions" },
   { icon: FileText, label: "페이지 카테고리", path: "/admin/content-categories", permKey: null, archived: "4단계 메뉴 CMS 때 다시 엶" },
   { icon: FileText, label: "페이지 내용", path: "/admin/content-pages", permKey: null, archived: "4단계 페이지 타입 정리 때 다시 엶" },
-  { icon: UserCog, label: "관리자", path: "/admin/managers", permKey: null },
-  { icon: Globe, label: "교회 정보 수정", path: "/admin/site-settings", permKey: "layout_settings" },
   { icon: Home, label: "홈 섹션 관리", path: "/admin/home-settings", permKey: null, archived: "예전 디자인 기준. 4단계 홈 블록화 때 재설계" },
+  // 관리자는 맨 아래 (2026-12-04)
+  { icon: UserCog, label: "관리자 계정", path: "/admin/managers", permKey: null },
 ] as const;
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -228,7 +230,7 @@ function DashboardLayoutContent({ children, user, logout, setSidebarWidth }: Das
               >
                 <PanelLeft className="h-4 w-4 text-muted-foreground" />
               </button>
-              {!isCollapsed && <span className="truncate font-semibold tracking-tight">Navigation</span>}
+              {!isCollapsed && <span className="truncate font-semibold tracking-tight">메뉴</span>}
             </div>
           </SidebarHeader>
 

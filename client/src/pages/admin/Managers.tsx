@@ -91,7 +91,7 @@ export default function AdminManagers() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-3xl font-bold">관리자</h1>
+        <h1 className="text-3xl font-bold">관리자 계정</h1>
         <p className="text-muted-foreground mt-1">
           관리자를 초대하고 권한을 관리합니다. 소유자는 1명이고, 나머지는 편집자(내용 수정)입니다.
         </p>

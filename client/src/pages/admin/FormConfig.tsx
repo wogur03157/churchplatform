@@ -22,6 +22,15 @@ const FIELD_TYPE_LABEL: Record<string, string> = {
 };
 const OPTION_FIELD_TYPES = ["dropdown", "radio", "checkbox"];
 
+/** 기도 요청(고정 폼)의 항목. PrayerRequestModal과 같은 순서 */
+const PRAYER_FIXED_FIELDS = [
+  { label: "작성방식", note: "무기명 / 기명 중 선택" },
+  { label: "이름", note: "기명일 때만 입력 (무기명이면 \"익명\")" },
+  { label: "연락처", note: "선택 입력 (답변이 필요할 때)" },
+  { label: "기도분야", note: "영적 성장 및 믿음 / 가정과 자녀 / 건강 및 치유 / 직장과 사업·진로 / 기타 기도제목 중 선택" },
+  { label: "기도내용", note: "자유롭게 작성" },
+];
+
 type NewFieldState = {
   label: string;
   fieldType: string;
@@ -40,10 +49,12 @@ export default function AdminFormConfig() {
   const [showAddType, setShowAddType] = useState(false);
   const [newType, setNewType] = useState({ key: "", name: "" });
 
-  // 탭은 폼 종류 목록에서 만듭니다(기도 요청처럼 화면이 고정된 폼은 항목 편집이 없어 제외). 근거: 2차 결정 Q5
+  // 탭은 폼 종류 목록에서 만듭니다. 기도 요청은 화면이 고정된 폼이라 항목 편집 대신 안내만 보여 줍니다.
+  // 근거: 2차 결정 Q5(항목 편집 제외), 2026-12-04 결정(탭은 보이게)
   const { data: formTypes = [] } = useFormTypes();
-  const FORM_TYPES = formTypes.filter((t) => t.kind === "fields");
+  const FORM_TYPES = formTypes;
   const activeTypeRow: FormTypeRow | undefined = FORM_TYPES.find((t) => t.key === activeType);
+  const isFixedForm = activeTypeRow?.kind === "prayer";
 
   const invalidateTypes = () => qc.invalidateQueries({ queryKey: ["form-types"] });
   const createTypeMutation = useMutation({
@@ -71,6 +82,7 @@ export default function AdminFormConfig() {
   const { data: fields, isLoading } = useQuery({
     queryKey: ["form-fields", activeType],
     queryFn: () => api.get<any[]>(`/form-fields?formType=${activeType}`),
+    enabled: !isFixedForm,
   });
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["form-fields", activeType] });
@@ -122,8 +134,8 @@ export default function AdminFormConfig() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">폼 설정</h1>
-        <p className="text-muted-foreground mt-1">폼 종류와 폼별 항목을 관리합니다. 새 폼은 팝업의 "연결할 폼"에서 고를 수 있습니다.</p>
+        <h1 className="text-3xl font-bold">신청서 양식</h1>
+        <p className="text-muted-foreground mt-1">홈페이지 신청서의 종류와 입력 항목을 관리합니다.</p>
       </div>
 
       {/* 탭 */}
@@ -190,13 +202,13 @@ export default function AdminFormConfig() {
               키 <code className="px-1 py-0.5 rounded bg-muted">{activeTypeRow.key}</code>
               {activeTypeRow.isSystem ? <Badge variant="secondary" className="ml-2 text-xs">기본 폼</Badge> : null}
             </div>
-            <div className="flex items-center gap-2">
+            {!isFixedForm && <div className="flex items-center gap-2">
               <Switch
                 checked={activeTypeRow.status === "active"}
                 onCheckedChange={(v) => updateTypeMutation.mutate({ id: activeTypeRow.id, status: v ? "active" : "inactive" })}
               />
               <span className="text-sm">{activeTypeRow.status === "active" ? "신청 받는 중" : "사용 안 함"}</span>
-            </div>
+            </div>}
             {!activeTypeRow.isSystem && (
               <Button
                 variant="outline"
@@ -213,7 +225,24 @@ export default function AdminFormConfig() {
         </Card>
       )}
 
-      {isLoading ? (
+      {isFixedForm ? (
+        <Card>
+          <CardContent className="py-5 px-5 space-y-4">
+            <p className="text-sm text-muted-foreground">
+              이 신청서는 화면 모양이 정해져 있어 항목을 추가하거나 바꿀 수 없습니다. 홈페이지의 기도 요청 버튼에서 아래 항목으로 받습니다.
+            </p>
+            <div className="divide-y rounded-lg border">
+              {PRAYER_FIXED_FIELDS.map((f) => (
+                <div key={f.label} className="flex items-start gap-4 px-4 py-3">
+                  <span className="font-medium w-20 shrink-0">{f.label}</span>
+                  <span className="text-sm text-muted-foreground">{f.note}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">받은 기도 요청은 "신청 내역"의 기도 요청 탭에서 볼 수 있습니다.</p>
+          </CardContent>
+        </Card>
+      ) : isLoading ? (
         <div className="space-y-2">{[1,2,3].map((i) => <div key={i} className="h-14 rounded-lg bg-muted animate-pulse" />)}</div>
       ) : (
         <Card>
@@ -249,7 +278,7 @@ export default function AdminFormConfig() {
       )}
 
       {/* 필드 추가 */}
-      {showAddForm ? (
+      {isFixedForm ? null : showAddForm ? (
         <Card>
           <CardContent className="pt-5 space-y-4">
             <h3 className="font-semibold">새 필드 추가</h3>

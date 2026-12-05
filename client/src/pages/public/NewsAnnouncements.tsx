@@ -29,7 +29,8 @@ export default function NewsAnnouncements() {
               src={noticesContent.hero.image}
               alt={noticesContent.hero.imageAlt}
               className="w-full h-full object-cover brightness-[0.7]"
-              style={{ objectPosition: '0 87%' }}
+              /* 좌우는 오른쪽 기준: 좁은 화면(모바일)에서 오른쪽의 종이가 잘리지 않게 (5차 피드백, 2026-12-04) */
+              style={{ objectPosition: '100% 87%' }}
               referrerPolicy="no-referrer"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-end">

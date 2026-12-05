@@ -118,12 +118,14 @@ export default function HomeSections({
   const [activeCoreValue, setActiveCoreValue] = useState(0);
   const [selectedNextGen, setSelectedNextGen] = useState<number | null>(0);
   const [nextGenIndex, setNextGenIndex] = useState(0);
-  const visibleCount = 3;
+  // 화면에 보이는 카드 수 (카드 너비 w-full / sm:w-1/2 / lg:w-1/3 과 같은 기준)
+  const visibleCount = useVisibleCardCount();
   const maxNextGenIndex = Math.max(0, nextGenItems.length - visibleCount);
   const [dragStartX, setDragStartX] = useState<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
   const isDragging = useRef(false);
   const hasDragged = useRef(false);
+  useEffect(() => { setNextGenIndex((prev) => Math.min(prev, maxNextGenIndex)); }, [maxNextGenIndex]);
   const handleNextGenSlide = () => setNextGenIndex((prev) => (prev >= maxNextGenIndex ? 0 : prev + 1));
   const handlePrevGenSlide = () => setNextGenIndex((prev) => (prev <= 0 ? maxNextGenIndex : prev - 1));
   const coreValueRoutes = [
@@ -450,6 +452,7 @@ export default function HomeSections({
                 <motion.div
                   className={`flex select-none ${isDragging.current? 'cursor-grabbing':'cursor-grab'}`}
                   style={{
+                    touchAction: 'pan-y',
                     transform: `translateX(calc(-${nextGenIndex*(100/visibleCount)}% + ${dragOffset}px))`,
                     transition: isDragging.current? 'none':'transform 500ms cubic-bezier(0.25, 1, 0.5, 1)'
                   }}
@@ -655,6 +658,18 @@ function WorshipTime({ time }: { time: string }) {
       {clock}
     </>
   );
+}
+
+/** 다음세대 카드가 한 화면에 몇 장 보이는지: 640px 미만 1장, 1024px 미만 2장, 그 이상 3장 */
+function useVisibleCardCount() {
+  const get = () => (typeof window === "undefined" ? 3 : window.matchMedia("(min-width: 1024px)").matches ? 3 : window.matchMedia("(min-width: 640px)").matches ? 2 : 1);
+  const [count, setCount] = useState(get);
+  useEffect(() => {
+    const update = () => setCount(get());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return count;
 }
 
 /**
